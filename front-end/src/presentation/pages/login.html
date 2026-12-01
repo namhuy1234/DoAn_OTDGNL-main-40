@@ -89,32 +89,6 @@
 
     <script src="../js/layout.js"></script>
     <script>
-        const API_BASE_URL = OT.API;
-
-        async function apiRequest(endpoint, method = "GET", data = null) {
-            const options = {
-                method: method,
-                headers: { "Content-Type": "application/json" }
-            };
-            if (data) options.body = JSON.stringify(data);
-
-            const response = await fetch(`${API_BASE_URL}/${endpoint}`, options);
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(errorText || "Đã có lỗi xảy ra từ máy chủ.");
-            }
-            const contentType = response.headers.get("content-type");
-            if (contentType && contentType.includes("application/json")) return await response.json();
-            return await response.text();
-        }
-
-        function setMessage(el, text, type) {
-            if (!el) return;
-            el.textContent = text;
-            el.className = "mt-4 text-center text-sm font-medium min-h-[20px] " +
-                (type === "error" ? "text-red-600" : type === "success" ? "text-emerald-600" : "text-brand-600");
-        }
-
         const msg = document.getElementById('message');
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -122,11 +96,11 @@
             const username = document.getElementById('loginUsername').value;
             const password = document.getElementById('loginPassword').value;
 
-            setMessage(msg, "Đang đăng nhập...", "info");
+            OT.setMessage(msg, "Đang đăng nhập...", "info");
 
             try {
-                const res = await apiRequest('Auth/login', 'POST', { username, password });
-                setMessage(msg, "Đăng nhập thành công! Đang chuyển hướng...", "success");
+                const res = await OT.authRequest('Auth/login', 'POST', { username, password });
+                OT.setMessage(msg, "Đăng nhập thành công! Đang chuyển hướng...", "success");
                 localStorage.setItem('user', JSON.stringify(res));
                 setTimeout(() => {
                     if (String(res.Role || '').toLowerCase() === 'admin') {
@@ -137,7 +111,7 @@
                     }
                 }, 1000);
             } catch (err) {
-                setMessage(msg, err.message || "Sai tên đăng nhập hoặc mật khẩu!", "error");
+                OT.setMessage(msg, err.message || "Sai tên đăng nhập hoặc mật khẩu!", "error");
             }
         });
 
@@ -165,17 +139,17 @@
             const newPassword = document.getElementById('cpNewPassword').value;
 
             if (!username || !oldPassword || !newPassword) {
-                setMessage(cpMsg, "Vui lòng nhập đầy đủ thông tin.", "error");
+                OT.setMessage(cpMsg, "Vui lòng nhập đầy đủ thông tin.", "error");
                 return;
             }
 
-            setMessage(cpMsg, "Đang xử lý...", "info");
+            OT.setMessage(cpMsg, "Đang xử lý...", "info");
             try {
-                const res = await apiRequest('Auth/change-password', 'POST', { username, oldPassword, newPassword });
-                setMessage(cpMsg, (typeof res === "string" ? res : (res.Message || "Đổi mật khẩu thành công!")), "success");
+                const res = await OT.authRequest('Auth/change-password', 'POST', { username, oldPassword, newPassword });
+                OT.setMessage(cpMsg, (typeof res === "string" ? res : (res.Message || "Đổi mật khẩu thành công!")), "success");
                 setTimeout(closeModal, 1500);
             } catch (err) {
-                setMessage(cpMsg, err.message || "Đổi mật khẩu thất bại!", "error");
+                OT.setMessage(cpMsg, err.message || "Đổi mật khẩu thất bại!", "error");
             }
         });
 

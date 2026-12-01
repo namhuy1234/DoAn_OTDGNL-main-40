@@ -1,17 +1,6 @@
 # -*- coding: utf-8 -*-
-import os, json, time, statistics, urllib.request, urllib.error, base64
-B = "http://127.0.0.1:8000/api"
-
-
-def call(m, path, body=None, tok=None, raw=None):
-    h = {"Content-Type": "application/json"}
-    if tok: h["Authorization"] = "Bearer " + tok
-    data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
-    r = urllib.request.Request(B + path, data=data, headers=h, method=m)
-    try:
-        with urllib.request.urlopen(r) as x: return x.status, x.read().decode()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode()
+import os, json, time, statistics, base64
+from chung import call
 
 
 res = []

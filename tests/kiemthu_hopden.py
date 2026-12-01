@@ -3,24 +3,12 @@
 phan vung tuong duong, gia tri bien, bang quyet dinh, doan loi.
 Cong cu: Python (urllib) goi truc tiep API; pyodbc don du lieu tam.
 Chay khi back-end dang chay o cong 8000: python tests/kiemthu_hopden.py"""
-import json, os, time, urllib.error, urllib.request, uuid
+import json, os, time, uuid
 import pyodbc
+from chung import CS, call
 
-B = "http://127.0.0.1:8000/api"
-CS = r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;"
 TAG = uuid.uuid4().hex[:6]
 kq = []
-
-
-def call(m, path, body=None, tok=None, raw=None):
-    h = {"Content-Type": "application/json"}
-    if tok: h["Authorization"] = "Bearer " + tok
-    data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
-    r = urllib.request.Request(B + path, data=data, headers=h, method=m)
-    try:
-        with urllib.request.urlopen(r) as x: return x.status, x.read().decode()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode()
 
 
 def ca(ma, ten, mong, thuc):

@@ -66,24 +66,6 @@
 
     <script src="../js/layout.js"></script>
     <script>
-        const API_BASE_URL = OT.API;
-
-        async function apiRequest(endpoint, method = "GET", data = null) {
-            const options = {
-                method,
-                headers: { "Content-Type": "application/json" }
-            };
-            if (data) options.body = JSON.stringify(data);
-            const response = await fetch(`${API_BASE_URL}/${endpoint}`, options);
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(errorText || "Đã có lỗi xảy ra từ máy chủ.");
-            }
-            const contentType = response.headers.get("content-type");
-            if (contentType && contentType.includes("application/json")) return await response.json();
-            return await response.text();
-        }
-
         // Báo ngay mật khẩu đã đúng luật chưa (cùng luật với máy chủ)
         const RULES = { dodai: /^.{8,128}$/s, so: /[0-9]/, dacbiet: /[!@#$%^&*(),.?:{}|<>\-_+=~`\[\]\\/;'"]/ };
         document.getElementById('regPassword').addEventListener('input', e => {
@@ -101,17 +83,14 @@
             const username = document.getElementById('regUsername').value;
             const password = document.getElementById('regPassword').value;
 
-            msg.textContent = "Đang xử lý đăng ký...";
-            msg.className = "text-center text-sm font-medium mt-4 text-brand-600";
+            OT.setMessage(msg, "Đang xử lý đăng ký...", "info");
 
             try {
-                await apiRequest('Auth/register', 'POST', { fullName, username, password });
-                msg.textContent = "Đăng ký thành công! Đang chuyển sang Đăng nhập...";
-                msg.className = "text-center text-sm font-medium mt-4 text-emerald-600";
+                await OT.authRequest('Auth/register', 'POST', { fullName, username, password });
+                OT.setMessage(msg, "Đăng ký thành công! Đang chuyển sang Đăng nhập...", "success");
                 setTimeout(() => window.location.href = 'login.html', 1500);
             } catch (err) {
-                msg.textContent = err.message || "Đăng ký thất bại. Kiểm tra lại mật khẩu!";
-                msg.className = "text-center text-sm font-medium mt-4 text-red-600";
+                OT.setMessage(msg, err.message || "Đăng ký thất bại. Kiểm tra lại mật khẩu!", "error");
             }
         });
     </script>

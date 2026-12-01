@@ -11,6 +11,20 @@ class SqlQuestionRepository(IQuestionRepository):
         "Id", "Content", "OptionA", "OptionB", "OptionC", "OptionD",
         "CorrectAnswer", "SubjectCategory", "Explanation", "ExamCode", "ImageUrl",
     ]
+    # Các cột ghi được (mọi cột trừ Id), cùng thứ tự với _values()
+    _INSERT = (f"INSERT INTO Questions ({', '.join(_COLUMNS[1:])}) OUTPUT INSERTED.Id "
+               f"VALUES ({', '.join('?' * len(_COLUMNS[1:]))})")
+    _UPDATE = f"UPDATE Questions SET {'=?, '.join(_COLUMNS[1:])}=? WHERE Id=?"
+
+    @staticmethod
+    def _values(q: Question) -> tuple:
+        return (q.content, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer,
+                q.subject_category, q.explanation, q.exam_code or None, q.image_url or None)
+
+    def _insert(self, cur, q: Question) -> int:
+        cur.execute(self._INSERT, self._values(q))
+        row = cur.fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
 
     def _row_to_question(self, row) -> Question:
         data = dict(zip(self._COLUMNS, row))
@@ -40,63 +54,18 @@ class SqlQuestionRepository(IQuestionRepository):
 
     def create(self, question: Question) -> int:
         with get_db() as conn:
-            cur = conn.cursor()
-            cur.execute(
-                "INSERT INTO Questions "
-                "(Content, OptionA, OptionB, OptionC, OptionD, CorrectAnswer, "
-                "SubjectCategory, Explanation, ExamCode, ImageUrl) "
-                "OUTPUT INSERTED.Id "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                question.content,
-                question.option_a,
-                question.option_b,
-                question.option_c,
-                question.option_d,
-                question.correct_answer,
-                question.subject_category,
-                question.explanation,
-                question.exam_code or None,
-                question.image_url or None,
-            )
-            row = cur.fetchone()
-            return int(row[0]) if row and row[0] is not None else 0
+            return self._insert(conn.cursor(), question)
 
     def create_many(self, questions: List[Question]) -> List[int]:
         # Cả lô ghi trong MỘT giao dịch (get_db tự rollback khi lỗi): không có chuyện lưu được một nửa.
-        ids: List[int] = []
         with get_db() as conn:
             cur = conn.cursor()
-            for q in questions:
-                cur.execute(
-                    "INSERT INTO Questions (Content, OptionA, OptionB, OptionC, OptionD, CorrectAnswer, "
-                    "SubjectCategory, Explanation, ExamCode, ImageUrl) OUTPUT INSERTED.Id "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    q.content, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer,
-                    q.subject_category, q.explanation, q.exam_code or None, q.image_url or None,
-                )
-                ids.append(int(cur.fetchone()[0]))
-        return ids
+            return [self._insert(cur, q) for q in questions]
 
     def update(self, question_id: int, question: Question) -> bool:
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute(
-                "UPDATE Questions SET "
-                "Content=?, OptionA=?, OptionB=?, OptionC=?, OptionD=?, "
-                "CorrectAnswer=?, SubjectCategory=?, Explanation=?, ExamCode=?, ImageUrl=? "
-                "WHERE Id=?",
-                question.content,
-                question.option_a,
-                question.option_b,
-                question.option_c,
-                question.option_d,
-                question.correct_answer,
-                question.subject_category,
-                question.explanation,
-                question.exam_code or None,
-                question.image_url or None,
-                question_id,
-            )
+            cur.execute(self._UPDATE, self._values(question) + (question_id,))
             return cur.rowcount > 0
 
     def delete(self, question_id: int) -> bool:

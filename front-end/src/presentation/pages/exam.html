@@ -122,12 +122,6 @@
             catch (err) { throw new Error("Không thể tải câu hỏi từ cơ sở dữ liệu."); }
         }
 
-        // Ảnh minh họa lưu trên Cloudinary; chỉ nhận đường dẫn https để tránh chèn mã lạ.
-        function imageHtml(url) {
-            if (!url || !/^https:\/\//i.test(url)) return '';
-            return `<img src="${escapeHtml(url)}" alt="Hình minh họa câu hỏi" loading="lazy" class="mb-3 max-h-72 w-auto max-w-full rounded-xl border border-slate-200 bg-white">`;
-        }
-
         function renderQuestions(questions) {
             const container = document.getElementById('questionContainer');
             if (!questions.length) {
@@ -137,7 +131,7 @@
             container.innerHTML = questions.map((q, index) => `
                 <div id="cau-${index + 1}" class="card p-5">
                     <p class="font-semibold text-slate-800 mb-3">Câu ${index + 1}: ${escapeHtml(q.Content || '')}</p>
-                    ${imageHtml(q.ImageUrl)}
+                    ${OT.imageHtml(q.ImageUrl, 'max-h-72')}
                     <div class="space-y-2">
                         ${['A','B','C','D'].map(key => `
                             <label class="option-row flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-brand-300 cursor-pointer transition">
@@ -244,8 +238,7 @@
             const msg = document.getElementById('submitMsg');
             const answers = allQuestions.map(q => ({ questionId: q.Id, selectedAnswer: selectedOf(q) }));
 
-            msg.textContent = "Đang chấm bài...";
-            msg.className = "text-sm text-brand-600 font-medium";
+            OT.setMessage(msg, "Đang chấm bài...", "info");
             btn.disabled = true;
 
             try {
@@ -263,12 +256,10 @@
                 document.getElementById('timerBox').classList.add('hidden');
                 document.querySelectorAll('.timerText').forEach(el => el.classList.add('hidden'));
                 showResult(data);
-                msg.textContent = data.Saved ? "Đã nộp bài và lưu vào lịch sử làm bài." : (data.Note || "Đã nộp bài thành công.");
-                msg.className = "text-sm text-emerald-600 font-medium";
+                OT.setMessage(msg, data.Saved ? "Đã nộp bài và lưu vào lịch sử làm bài." : (data.Note || "Đã nộp bài thành công."), "success");
                 btn.classList.add('hidden');
             } catch (err) {
-                msg.textContent = err.message || "Nộp bài thất bại.";
-                msg.className = "text-sm text-red-600 font-medium";
+                OT.setMessage(msg, err.message || "Nộp bài thất bại.", "error");
                 // Lượt thi đã nộp hoặc đã quá hạn (409) thì không cho bấm nộp lại.
                 btn.disabled = /hết thời gian|đã nộp/i.test(msg.textContent);
                 if (btn.disabled) stopTimer();
@@ -303,7 +294,7 @@
                         <span class="text-xs font-bold ${d.isCorrect ? 'text-emerald-600' : d.selectedAnswer ? 'text-red-600' : 'text-slate-500'}">${label}</span>
                     </div>
                     <p class="text-sm text-slate-700 mb-2">${escapeHtml(d.content || '')}</p>
-                    ${imageHtml(d.imageUrl)}
+                    ${OT.imageHtml(d.imageUrl, 'max-h-72')}
                     <p class="text-xs text-slate-600">Bạn chọn: <span class="font-bold">${escapeHtml(d.selectedAnswer || 'Chưa chọn')}</span> • Đáp án đúng: <span class="font-bold">${escapeHtml(d.correctAnswer)}</span></p>
                     <p class="text-xs text-slate-500 mt-1">${escapeHtml(d.explanation || '')}</p>
                 </div>`;
@@ -328,8 +319,7 @@
         document.getElementById('submitExamBtn').addEventListener('click', () => {
             const msg = document.getElementById('submitMsg');
             if (!allQuestions.length) {
-                msg.textContent = "Chưa có câu hỏi để nộp.";
-                msg.className = "text-sm text-red-600 font-medium";
+                OT.setMessage(msg, "Chưa có câu hỏi để nộp.", "error");
                 return;
             }
             const blank = allQuestions.filter(q => !selectedOf(q)).length;

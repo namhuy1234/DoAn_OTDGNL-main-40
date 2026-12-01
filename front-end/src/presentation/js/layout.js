@@ -59,6 +59,32 @@
         return res.status === 204 ? null : res.json();
     };
 
+    // Gọi API không cần token (đăng nhập, đăng ký, đổi mật khẩu). Máy chủ trả JSON hoặc một chuỗi thông báo.
+    OT.authRequest = async function (endpoint, method, data) {
+        const options = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+        if (data) options.body = JSON.stringify(data);
+        const response = await fetch(OT.API + '/' + endpoint, options);
+        if (!response.ok) throw new Error((await response.text()) || 'Đã có lỗi xảy ra từ máy chủ.');
+        const contentType = response.headers.get('content-type');
+        return contentType && contentType.includes('application/json') ? response.json() : response.text();
+    };
+
+    // Hiện thông báo trong một ô: đổi nội dung và màu chữ theo loại ('success', 'error', còn lại là đang xử lý),
+    // giữ nguyên các lớp trình bày (canh lề, cỡ chữ) đã đặt sẵn trong HTML.
+    const MESSAGE_COLORS = { success: 'text-emerald-600', error: 'text-red-600', info: 'text-brand-600' };
+    OT.setMessage = function (el, text, type) {
+        if (!el) return;
+        el.textContent = text;
+        el.classList.remove('text-slate-500', ...Object.values(MESSAGE_COLORS));
+        el.classList.add('font-medium', MESSAGE_COLORS[type] || MESSAGE_COLORS.info);
+    };
+
+    // Ảnh minh họa câu hỏi (Cloudinary). Chỉ nhận đường dẫn https để tránh chèn mã lạ.
+    OT.imageHtml = function (url, maxHeight) {
+        if (!url || !/^https:\/\//i.test(url)) return '';
+        return `<img src="${OT.esc(url)}" alt="Hình minh họa câu hỏi" loading="lazy" class="mb-3 ${maxHeight} w-auto max-w-full rounded-xl border border-slate-200 bg-white">`;
+    };
+
     // Lịch sử làm bài lưu trong CSDL (bảng ExamResults); trang Kho đề dùng để hiện điểm cao nhất mỗi bộ đề.
     let history = [];
     OT.loadHistory = async function () {

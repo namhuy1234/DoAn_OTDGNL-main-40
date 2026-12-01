@@ -6,10 +6,9 @@ khi doi mat khau, cap mat khau tam, anh tai len va CORS, rang buoc trong CSDL.
 Can back-end chay o cong 8000: python tests/kiemthu_v12.py   (du lieu tam kt12_*, KT12-* duoc xoa o cuoi)"""
 import json, sys, time, urllib.error, urllib.request
 import pyodbc
+from chung import B, CS
 
 sys.stdout.reconfigure(encoding="utf8")
-B = "http://127.0.0.1:8000/api"
-CS = r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;"
 TAG = str(int(time.time()))[-6:]
 kq = []
 

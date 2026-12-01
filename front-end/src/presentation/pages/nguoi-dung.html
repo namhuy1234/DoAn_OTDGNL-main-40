@@ -83,11 +83,7 @@
         else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
         else { document.getElementById('content').classList.remove('hidden'); load(); }
 
-        function say(text, ok) {
-            const el = document.getElementById('userMsg');
-            el.textContent = text;
-            el.className = 'text-sm font-medium min-h-[20px] mb-2 ' + (ok ? 'text-emerald-600' : 'text-red-600');
-        }
+        function say(text, ok) { OT.setMessage(document.getElementById('userMsg'), text, ok ? 'success' : 'error'); }
 
         function render() {
             const kw = document.getElementById('userSearch').value.trim().toLowerCase();

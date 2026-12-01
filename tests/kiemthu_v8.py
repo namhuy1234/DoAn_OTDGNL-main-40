@@ -3,24 +3,13 @@
 quan ly nguoi dung, quan ly bo de, che do on tap, xem lai bai lam, anh cau hoi tren Cloudinary, bao mat (an dap an,
 bam mat khau, tam khoa dang nhap). Can back-end chay o cong 8000: python tests/kiemthu_v8.py
 Du lieu tam (tai khoan kt8_*, bo de KT8-*) duoc xoa o cuoi."""
-import json, os, struct, sys, time, urllib.error, urllib.request, zlib
+import json, os, struct, sys, time, urllib.request, zlib
 import pyodbc
+from chung import CS, call
 
 sys.stdout.reconfigure(encoding="utf8")
-B = "http://127.0.0.1:8000/api"
-CS = r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;"
 TAG = str(int(time.time()))[-6:]
 kq = []
-
-
-def call(m, path, body=None, tok=None, raw=None, ctype="application/json"):
-    h = {"Content-Type": ctype}
-    if tok: h["Authorization"] = "Bearer " + tok
-    data = raw if raw is not None else (None if body is None else json.dumps(body).encode())
-    r = urllib.request.Request(B + path, data=data, headers=h, method=m)
-    try:
-        with urllib.request.urlopen(r) as x: return x.status, x.read().decode()
-    except urllib.error.HTTPError as e: return e.code, e.read().decode()
 
 
 def ca(ma, ten, mong, thuc):

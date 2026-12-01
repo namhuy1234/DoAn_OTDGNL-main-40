@@ -18,12 +18,7 @@
     let laPdf = false;
     let boQuaPdf = 0;
 
-    function setImportMessage(text, type) {
-        if (!importMsg) return;
-        importMsg.textContent = text;
-        importMsg.className = 'mt-3 text-center text-sm font-medium min-h-[20px] ' +
-            (type === 'error' ? 'text-red-600' : type === 'success' ? 'text-emerald-600' : 'text-brand-600');
-    }
+    function setImportMessage(text, type) { OT.setMessage(importMsg, text, type); }
 
     function openImport() {
         importModal.classList.remove('hidden');

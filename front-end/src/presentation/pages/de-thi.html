@@ -77,11 +77,7 @@
 
         document.getElementById('fSubject').innerHTML = OT.SUBJECTS.map(s => `<option>${OT.esc(s[0])}</option>`).join('') + '<option>Khác</option>';
 
-        function say(text, ok) {
-            const el = document.getElementById('formMsg');
-            el.textContent = text;
-            el.className = 'text-sm font-medium min-h-[20px] ' + (ok ? 'text-emerald-600' : 'text-red-600');
-        }
+        function say(text, ok) { OT.setMessage(document.getElementById('formMsg'), text, ok ? 'success' : 'error'); }
 
         function resetForm() {
             editing = null;

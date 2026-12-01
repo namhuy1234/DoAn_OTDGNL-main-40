@@ -230,12 +230,7 @@
         let editingId = null;
         let loadedQuestions = [];
 
-        function setMessage(text, type) {
-            if (!msg) return;
-            msg.textContent = text;
-            msg.className = "mt-4 text-center text-sm font-medium min-h-[20px] " +
-                (type === 'error' ? 'text-red-600' : type === 'success' ? 'text-emerald-600' : 'text-brand-600');
-        }
+        function setMessage(text, type) { OT.setMessage(msg, text, type); }
 
         function escapeHtml(text) {
             return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -480,6 +475,6 @@
         });
     </script>
     <script src="admin_pdf.js?v=1"></script>
-    <script src="admin_import.js?v=4"></script>
+    <script src="admin_import.js?v=5"></script>
 </body>
 </html>

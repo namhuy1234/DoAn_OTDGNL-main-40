@@ -16,5 +16,6 @@ Chạy khi back-end ở http://127.0.0.1:8000, front-end ở http://localhost:55
 | kiemthu_hoptrang.py | 7 đường cơ sở của register, độ phủ (coverage.py) | 7/7, độ phủ 93% |
 | postman/OnThiDGNL.postman_collection.json | `npx newman run tests/postman/OnThiDGNL.postman_collection.json` | 19 request, 30 kiểm tra, 0 lỗi |
 
+`chung.py` chứa phần dùng chung (địa chỉ API, chuỗi kết nối, hàm gọi API), không chạy trực tiếp.
 `kiemthu_hoptrang.py` tự khởi động back-end riêng ở cổng 8000: tắt back-end đang chạy trước khi chạy tệp này.
 Các tệp `*.result.json` là kết quả lưu từ các lần đo.

@@ -27,11 +27,6 @@
         if (!OT.user()) window.location.href = 'login.html';
         const id = Number(new URLSearchParams(location.search).get('id') || 0);
 
-        function imageHtml(url) {
-            if (!url || !/^https:\/\//i.test(url)) return '';
-            return `<img src="${OT.esc(url)}" alt="Hình minh họa câu hỏi" loading="lazy" class="mb-3 max-h-64 w-auto max-w-full rounded-xl border border-slate-200 bg-white">`;
-        }
-
         async function init() {
             try {
                 const r = await OT.api('/Exam/history/' + id);
@@ -64,7 +59,7 @@
                     return `<div class="card p-5">
                         <div class="flex items-center justify-between mb-2"><b>Câu ${i + 1}</b><span class="text-xs font-bold ${d.isCorrect ? 'text-emerald-600' : d.selectedAnswer ? 'text-red-600' : 'text-slate-500'}">${state}</span></div>
                         <p class="text-sm text-slate-800 mb-3">${OT.esc(d.content)}</p>
-                        ${imageHtml(d.imageUrl)}
+                        ${OT.imageHtml(d.imageUrl, 'max-h-64')}
                         <ul class="space-y-1.5 text-sm mb-2">${opts}</ul>
                         ${d.explanation ? `<p class="text-xs text-slate-600 mt-2"><b>Lời giải:</b> ${OT.esc(d.explanation)}</p>` : ''}
                     </div>`;
