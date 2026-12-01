@@ -51,11 +51,19 @@ def tt4_cham_diem_khong_phan_biet_chu_hoa_thuong(thuong):
     assert json.loads(call("POST", "/exam/submit", body)[1])["CorrectCount"] == 12
 
 
+@settings(max_examples=SO_MAU, deadline=None)
+@given(st.text(alphabet=string.ascii_letters + string.digits + "@#!", min_size=0, max_size=5))
+def tt5_mat_khau_ngan_hon_8_ky_tu_luon_bi_tu_choi(s):
+    # Them "1@" de luon co chu so va ky tu dac biet: chi con do dai (2-7 ky tu) la vi pham.
+    assert call("POST", "/auth/register", {"Username": "kt_tt", "Password": s + "1@"})[0] == 400
+
+
 dat = 0
 DS = [("TT1", "Mat khau chi co chu cai luon bi tu choi (400)", tt1_mat_khau_chi_co_chu_luon_bi_tu_choi),
       ("TT2", "Mat khau chi co chu so luon bi tu choi (400)", tt2_mat_khau_chi_co_so_luon_bi_tu_choi),
       ("TT3", "Diem = so cau dung / tong so cau x 100", tt3_diem_bang_so_cau_dung_chia_tong_so_cau),
-      ("TT4", "Cham diem khong phan biet chu hoa, chu thuong", tt4_cham_diem_khong_phan_biet_chu_hoa_thuong)]
+      ("TT4", "Cham diem khong phan biet chu hoa, chu thuong", tt4_cham_diem_khong_phan_biet_chu_hoa_thuong),
+      ("TT5", "Mat khau ngan hon 8 ky tu luon bi tu choi (400)", tt5_mat_khau_ngan_hon_8_ky_tu_luon_bi_tu_choi)]
 print(f"Cong cu: Hypothesis. Moi thuoc tinh tu sinh {SO_MAU} bo du lieu ngau nhien.\n")
 for ma, ten, f in DS:
     try:

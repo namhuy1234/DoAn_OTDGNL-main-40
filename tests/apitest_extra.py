@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Cac test case bo sung TC32-TC39: kiem tra cac loi nghiep vu/bao mat da biet. Chay sau apitest_full.py"""
-import json, urllib.request, urllib.error, datetime, sqlite3
+import os, json, urllib.request, urllib.error, datetime, sqlite3
 try:
     import jwt
 except ImportError:
@@ -59,6 +59,6 @@ cn = pyodbc.connect(r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQ
 pw = cn.cursor().execute("SELECT Password FROM Users WHERE Username='admin'").fetchone()[0]
 add("TC39", "Mật khẩu trong bảng Users phải được băm", "Truy vấn SELECT Password FROM Users", "chuỗi băm (có salt)", pw[:14] + "…" if pw != "Admin@123" else "văn bản thuần (so khớp trực tiếp)", pw != "Admin@123", "S1")
 cn.cursor().execute("DELETE FROM Users WHERE Username = ?", tam); cn.cursor().execute("DELETE FROM Exams WHERE ExamCode = 'VERIFY-TMP'"); cn.commit()
-base = json.load(open("apitest_full.json", encoding="utf8"))
+base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apitest_full.result.json"), encoding="utf8"))
 json.dump({"base": base, "extra": res}, open("apitest_v2.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
 for r in res: print(r["id"], "ĐẠT" if r["ok"] else "KHÔNG ĐẠT", "|", r["severity"], "|", r["name"], "->", r["actual"])

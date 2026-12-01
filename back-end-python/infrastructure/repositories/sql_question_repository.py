@@ -55,11 +55,27 @@ class SqlQuestionRepository(IQuestionRepository):
                 question.correct_answer,
                 question.subject_category,
                 question.explanation,
-                question.exam_code,
+                question.exam_code or None,
                 question.image_url or None,
             )
             row = cur.fetchone()
             return int(row[0]) if row and row[0] is not None else 0
+
+    def create_many(self, questions: List[Question]) -> List[int]:
+        # Cả lô ghi trong MỘT giao dịch (get_db tự rollback khi lỗi): không có chuyện lưu được một nửa.
+        ids: List[int] = []
+        with get_db() as conn:
+            cur = conn.cursor()
+            for q in questions:
+                cur.execute(
+                    "INSERT INTO Questions (Content, OptionA, OptionB, OptionC, OptionD, CorrectAnswer, "
+                    "SubjectCategory, Explanation, ExamCode, ImageUrl) OUTPUT INSERTED.Id "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    q.content, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer,
+                    q.subject_category, q.explanation, q.exam_code or None, q.image_url or None,
+                )
+                ids.append(int(cur.fetchone()[0]))
+        return ids
 
     def update(self, question_id: int, question: Question) -> bool:
         with get_db() as conn:
@@ -77,7 +93,7 @@ class SqlQuestionRepository(IQuestionRepository):
                 question.correct_answer,
                 question.subject_category,
                 question.explanation,
-                question.exam_code,
+                question.exam_code or None,
                 question.image_url or None,
                 question_id,
             )

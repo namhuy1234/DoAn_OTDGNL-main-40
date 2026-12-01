@@ -54,8 +54,9 @@
             OptionC: String(findField(raw, 'OptionC') || '').trim(),
             OptionD: String(findField(raw, 'OptionD') || '').trim(),
             CorrectAnswer: String(findField(raw, 'CorrectAnswer') || '').trim().toUpperCase(),
-            SubjectCategory: String(findField(raw, 'SubjectCategory') || 'Khac').trim(),
-            Explanation: String(findField(raw, 'Explanation') || '').trim(),        ExamCode: String(findField(raw, 'ExamCode') || '').trim()
+            SubjectCategory: String(findField(raw, 'SubjectCategory') || 'Khác').trim().replace(/^Khac$/i, 'Khác'),
+            Explanation: String(findField(raw, 'Explanation') || '').trim(),
+            ExamCode: String(findField(raw, 'ExamCode') || '').trim()
         };
     }
 
@@ -224,34 +225,19 @@
             return;
         }
 
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
-        const token = user.AccessToken;
-        if (!token) {
-            alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-            window.location.href = 'login.html';
-            return;
-        }
-
+        // Gửi cả lô trong MỘT yêu cầu: máy chủ lưu trong một giao dịch, có câu sai thì không lưu câu nào
+        // (trước đây gửi từng câu, lỗi giữa chừng thì chỉ lưu được một phần).
         setImportMessage('Đang tải lên ' + validQuestions.length + ' câu hỏi...', 'info');
-        let success = 0;
-        let fail = 0;
-        for (const q of validQuestions) {
-            try {
-                const res = await fetch('http://localhost:8000/api/Questions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
-                    body: JSON.stringify(q)
-                });
-                if (!res.ok) throw new Error(await res.text());
-                success++;
-            } catch (err) {
-                fail++;
-            }
+        try {
+            const r = await OT.api('/Questions/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(validQuestions)
+            });
+            setImportMessage('Hoàn tất: đã lưu ' + r.Created + ' câu hỏi.', 'success');
+        } catch (err) {
+            setImportMessage(err.message || 'Tải đề thất bại, chưa lưu câu nào.', 'error');
         }
-        setImportMessage('Hoàn tất: ' + success + ' thành công, ' + fail + ' thất bại.', fail ? 'error' : 'success');
         if (typeof window.loadQuestions === 'function') window.loadQuestions();
     });
 })();

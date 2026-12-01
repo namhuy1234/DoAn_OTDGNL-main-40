@@ -17,7 +17,7 @@
   "expect": 400,
   "status": 400,
   "ok": true,
-  "body": "Mật khẩu bảo mật yếu: Phải chứa ít nhất một chữ số và một ký tự đặc biệt!"
+  "body": "Mật khẩu bảo mật yếu: Mật khẩu phải dài từ 8 đến 128 ký tự, có ít nhất một chữ số và một ký tự đặc biệt."
  },
  {
   "id": "TC03",
@@ -97,7 +97,7 @@
   "expect": 400,
   "status": 400,
   "ok": true,
-  "body": "Mật khẩu mới bảo mật yếu: Phải chứa ít nhất một chữ số và một ký tự đặc biệt!"
+  "body": "Mật khẩu mới bảo mật yếu: Mật khẩu phải dài từ 8 đến 128 ký tự, có ít nhất một chữ số và một ký tự đặc biệt."
  },
  {
   "id": "TC11",
@@ -107,7 +107,7 @@
   "expect": 200,
   "status": 200,
   "ok": true,
-  "body": "[{\"Id\":1,\"Content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"OptionA\":\"13\",\"OptionB\":\"15\",\"OptionC\":\"17\",\"OptionD\":\"19\",\"CorrectAnswer\":\"C\",\"SubjectCat"
+  "body": "[{\"Id\":1,\"Content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"OptionA\":\"13\",\"OptionB\":\"15\",\"OptionC\":\"17\",\"OptionD\":\"19\",\"CorrectAnswer\":\"\",\"SubjectCate"
  },
  {
   "id": "TC12",
@@ -137,17 +137,17 @@
   "expect": 201,
   "status": 201,
   "ok": true,
-  "body": "{\"Id\":35,\"Content\":\"Câu hỏi kiểm thử\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Explanation\":\"tmp\",\""
+  "body": "{\"Id\":769,\"Content\":\"Câu hỏi kiểm thử\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Explanation\":\"tmp\","
  },
  {
   "id": "TC15",
   "name": "Sửa câu hỏi (admin)",
   "method": "PUT",
-  "path": "/api/questions/35",
+  "path": "/api/questions/769",
   "expect": 200,
   "status": 200,
   "ok": true,
-  "body": "{\"Id\":35,\"Content\":\"Câu hỏi kiểm thử (đã sửa)\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Explanation"
+  "body": "{\"Id\":769,\"Content\":\"Câu hỏi kiểm thử (đã sửa)\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Explanatio"
  },
  {
   "id": "TC16",
@@ -163,7 +163,7 @@
   "id": "TC17",
   "name": "Xóa câu hỏi (admin)",
   "method": "DELETE",
-  "path": "/api/questions/35",
+  "path": "/api/questions/769",
   "expect": 200,
   "status": 200,
   "ok": true,
@@ -173,7 +173,7 @@
   "id": "TC18",
   "name": "Xóa câu hỏi không tồn tại",
   "method": "DELETE",
-  "path": "/api/questions/35",
+  "path": "/api/questions/769",
   "expect": 404,
   "status": 404,
   "ok": true,
@@ -187,7 +187,7 @@
   "expect": 200,
   "status": 200,
   "ok": true,
-  "body": "{\"TotalQuestions\":4,\"CorrectCount\":4,\"ScorePercentage\":100.0,\"Details\":[{\"questionId\":1,\"content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"selectedAns"
+  "body": "{\"TotalQuestions\":4,\"CorrectCount\":4,\"BlankCount\":0,\"ScorePercentage\":100.0,\"ExamCode\":\"ĐỀ-01\",\"SubjectCategory\":\"Toán\",\"ResultId\":null,\"Saved\":false,\"DurationS"
  },
  {
   "id": "TC20",
@@ -197,7 +197,7 @@
   "expect": 200,
   "status": 200,
   "ok": true,
-  "body": "{\"TotalQuestions\":4,\"CorrectCount\":2,\"ScorePercentage\":50.0,\"Details\":[{\"questionId\":1,\"content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"selectedAnsw"
+  "body": "{\"TotalQuestions\":4,\"CorrectCount\":2,\"BlankCount\":1,\"ScorePercentage\":50.0,\"ExamCode\":\"ĐỀ-01\",\"SubjectCategory\":\"Toán\",\"ResultId\":null,\"Saved\":false,\"DurationSe"
  },
  {
   "id": "TC21",
@@ -217,7 +217,7 @@
   "expect": 200,
   "status": 200,
   "ok": true,
-  "body": "[{\"Id\":1,\"Content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"OptionA\":\"13\",\"OptionB\":\"15\",\"OptionC\":\"17\",\"OptionD\":\"19\",\"CorrectAnswer\":\"C\",\"SubjectCat"
+  "body": "[{\"Id\":1,\"Content\":\"Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?\",\"OptionA\":\"13\",\"OptionB\":\"15\",\"OptionC\":\"17\",\"OptionD\":\"19\",\"CorrectAnswer\":\"\",\"SubjectCate"
  },
  {
   "id": "TC23",
@@ -247,7 +247,7 @@
   "expect": 401,
   "status": 401,
   "ok": true,
-  "body": "{\"detail\":\"Token không hợp lệ hoặc đã hết hạn.\"}"
+  "body": "{\"detail\":\"Token không hợp lệ, đã hết hạn hoặc tài khoản không còn tồn tại.\"}"
  },
  {
   "id": "TC26",
@@ -257,7 +257,7 @@
   "expect": 401,
   "status": 401,
   "ok": true,
-  "body": "{\"detail\":\"Token không hợp lệ hoặc đã hết hạn.\"}"
+  "body": "{\"detail\":\"Token không hợp lệ, đã hết hạn hoặc tài khoản không còn tồn tại.\"}"
  },
  {
   "id": "TC27",
@@ -274,10 +274,10 @@
   "name": "Nộp bài với mã câu hỏi không tồn tại",
   "method": "POST",
   "path": "/api/exam/submit",
-  "expect": 200,
-  "status": 200,
+  "expect": 400,
+  "status": 400,
   "ok": true,
-  "body": "{\"TotalQuestions\":1,\"CorrectCount\":0,\"ScorePercentage\":0.0,\"Details\":[]}"
+  "body": "Không tìm thấy câu hỏi nào trong bài làm."
  },
  {
   "id": "TC29",
@@ -297,7 +297,7 @@
   "expect": 201,
   "status": 201,
   "ok": true,
-  "body": "{\"Id\":36,\"Content\":\"<img src=x onerror=alert(1)> test\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Exp"
+  "body": "{\"Id\":770,\"Content\":\"<img src=x onerror=alert(1)> test\",\"OptionA\":\"a\",\"OptionB\":\"b\",\"OptionC\":\"c\",\"OptionD\":\"d\",\"CorrectAnswer\":\"A\",\"SubjectCategory\":\"Toán\",\"Ex"
  },
  {
   "id": "TC31",

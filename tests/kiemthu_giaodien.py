@@ -1,13 +1,21 @@
 # -*- coding: utf-8 -*-
 """Kiem thu tu dong giao dien (hop den, end-to-end) bang Playwright, trinh duyet Microsoft Edge.
 Chay khi back-end cong 8000 va front-end cong 5500 dang chay: python tests/kiemthu_giaodien.py"""
-import asyncio, json, os
+import asyncio, json, os, urllib.request
 from playwright.async_api import async_playwright
 
 FE = "http://localhost:5500/presentation/pages/"
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "database")
 MON = {"Toán": 6, "Ngữ văn": 5, "Tiếng Anh": 5, "Vật lý": 5, "Hóa học": 5, "Sinh học": 4, "Địa lý": 5, "Lịch sử": 5}
 kq = []
+API = "http://127.0.0.1:8000/api"
+
+
+def api(m, path, body=None, tok=None):
+    h = {"Content-Type": "application/json"}
+    if tok: h["Authorization"] = "Bearer " + tok
+    r = urllib.request.Request(API + path, data=None if body is None else json.dumps(body).encode(), headers=h, method=m)
+    with urllib.request.urlopen(r) as x: return json.loads(x.read().decode() or "null")
 
 
 def ca(ma, ten, mong, thuc):
@@ -38,6 +46,10 @@ async def main():
         names = await pg.eval_on_selector_all("#questionContainer input[type=radio]", "e => [...new Set(e.map(x => x.name))]")
         texts = await pg.locator("#questionContainer > div > p").all_inner_texts()
         ca("UI11", "Mo bo de SINH10-GK1-MD01: so cau", 12, len(names))
+        await pg.wait_for_function("typeof sessionId === 'number' && document.querySelector('#timerBox .timerText').textContent.length > 0", timeout=10000)
+        gio = await pg.inner_text("#timerBox .timerText")
+        phien = await pg.evaluate("typeof sessionId === 'number' && sessionId > 0")
+        ca("UI17", "Thi thu: may chu cap luot thi, dong ho theo gio may chu", True, phien and gio in ("15:00", "14:59", "14:58", "14:57"))
         for n, t in zip(names, texts):
             await pg.check(f"input[name='{n}'][value='{key[t.split(': ', 1)[1]]}']")
         await pg.click("#submitExamBtn"); await pg.wait_for_selector("#resultBox:not(.hidden)")
@@ -50,6 +62,20 @@ async def main():
         ca("UI15", "Dang xuat: xoa phien dang nhap", False, await pg.evaluate("localStorage.getItem('user') !== null"))
         await login(pg, "admin", "Admin@123")
         ca("UI16", "Admin dang nhap: vao trang quan tri", "admin.html", pg.url.split("/")[-1])
+        # UI18: cau hoi chua ma HTML/script phai hien dang chu o trang lam bai va trang quan tri, khong duoc chay.
+        tok = api("POST", "/auth/login", {"Username": "admin", "Password": "Admin@123"})["AccessToken"]
+        doc = {"Content": '<img src=x onerror="window.__xss=1">Cau XSS', "OptionA": "<script>window.__xss=2</script>A",
+               "OptionB": "<b onmouseover=window.__xss=3>B</b>", "OptionC": "C", "OptionD": "D", "CorrectAnswer": "A",
+               "SubjectCategory": "Toán", "Explanation": "<svg onload=window.__xss=4>", "ExamCode": "KT-XSS-UI"}
+        qid = api("POST", "/questions", doc, tok)["Id"]
+        await pg.goto(FE + "exam.html?subject=To%C3%A1n&examCode=KT-XSS-UI"); await pg.wait_for_selector("#questionContainer input"); await pg.wait_for_timeout(600)
+        an_toan = await pg.evaluate("window.__xss === undefined") and "<img" in await pg.inner_text("#questionContainer")
+        await pg.goto(FE + "admin.html"); await pg.wait_for_timeout(1500)
+        an_toan = an_toan and await pg.evaluate("window.__xss === undefined")
+        ca("UI18", "Cau hoi chua ma HTML/script: hien dang chu, khong chay", True, an_toan)
+        api("DELETE", f"/questions/{qid}", tok=tok)
+        for e in api("GET", "/exams"):
+            if e["ExamCode"] == "KT-XSS-UI": api("DELETE", f"/exams/{e['Id']}", tok=tok)
         await b.close()
     print(f"\nTONG HOP: {sum(kq)}/{len(kq)} kich ban dat")
 

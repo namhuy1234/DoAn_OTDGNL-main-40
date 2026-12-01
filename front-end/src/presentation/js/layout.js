@@ -37,7 +37,10 @@
     };
 
     // Gọi API: tự gắn token của người đang đăng nhập. Token hết hạn (401) thì đăng xuất và mời đăng nhập lại.
-    OT.API = 'http://localhost:8000/api';
+    // Địa chỉ API: cùng máy đang phục vụ giao diện, cổng 8000. Mở trang từ điện thoại trong cùng mạng LAN
+    // (http://192.168.x.x:5500) thì cũng gọi đúng máy chủ, không phải sửa mã. Có thể đặt window.OT_API_BASE để chỉ định khác.
+    OT.API = window.OT_API_BASE || (/^https?:$/.test(location.protocol) && location.hostname
+        ? location.protocol + '//' + location.hostname + ':8000/api' : 'http://localhost:8000/api');
     OT.authHeaders = function (extra) {
         const u = OT.user();
         return Object.assign({}, extra || {}, u && u.AccessToken ? { 'Authorization': 'Bearer ' + u.AccessToken } : {});
@@ -84,9 +87,28 @@
         'Toán': ['#dbeafe', '#1d4ed8', '∑'], 'Ngữ văn': ['#fee2e2', '#b91c1c', 'Văn'], 'Tiếng Anh': ['#ede9fe', '#6d28d9', 'Aa'], 'Vật lý': ['#cffafe', '#0e7490', 'Lý'],
         'Hóa học': ['#fef3c7', '#b45309', 'Hóa'], 'Sinh học': ['#d1fae5', '#047857', 'Sinh'], 'Địa lý': ['#e0f2fe', '#0369a1', 'Địa'], 'Lịch sử': ['#ffedd5', '#c2410c', 'Sử']
     };
-    OT.cover = function (subject) {
+    // Ảnh minh họa từng môn (Unsplash, xem assets/img/NGUON_ANH.md). Ảnh lỗi thì tự gỡ, còn lại ảnh SVG bên dưới.
+    OT.SUBJECT_IMG = {
+        'Toán': ['mon-toan.jpg', 'mon-toan-2.jpg', 'mon-toan-3.jpg', 'mon-toan-4.jpg'],
+        'Ngữ văn': ['mon-ngu-van.jpg', 'mon-ngu-van-2.jpg', 'mon-ngu-van-3.jpg', 'mon-ngu-van-4.jpg'],
+        'Tiếng Anh': ['mon-tieng-anh.jpg', 'mon-tieng-anh-2.jpg', 'mon-tieng-anh-3.jpg', 'mon-tieng-anh-4.jpg'],
+        'Vật lý': ['mon-vat-ly.jpg', 'mon-vat-ly-2.jpg', 'mon-vat-ly-3.jpg', 'mon-vat-ly-4.jpg'],
+        'Hóa học': ['mon-hoa-hoc.jpg', 'mon-hoa-hoc-2.jpg', 'mon-hoa-hoc-3.jpg', 'mon-hoa-hoc-4.jpg'],
+        'Sinh học': ['mon-sinh-hoc.jpg', 'mon-sinh-hoc-2.jpg', 'mon-sinh-hoc-3.jpg', 'mon-sinh-hoc-4.jpg'],
+        'Địa lý': ['mon-dia-ly.jpg', 'mon-dia-ly-2.jpg', 'mon-dia-ly-3.jpg', 'mon-dia-ly-4.jpg'],
+        'Lịch sử': ['mon-lich-su.jpg', 'mon-lich-su-2.jpg', 'mon-lich-su-3.jpg', 'mon-lich-su-4.jpg']
+    };
+    // Một môn có thể có nhiều ảnh: thẻ thứ n lấy ảnh thứ n (quay vòng), nhờ vậy các thẻ cùng môn không giống hệt nhau.
+    OT.subjectImage = function (subject, n) {
+        const list = [].concat(OT.SUBJECT_IMG[subject] || []);
+        return list.length ? '../assets/img/' + list[(n || 0) % list.length] : '';
+    };
+    OT.cover = function (subject, n) {
         const c = COVER[subject] || ['#f1f5f9', '#475569', 'Đề'];
-        return `<div class="set-img" style="background:${c[0]}"><svg viewBox="0 0 160 120" role="img" aria-label="Môn ${OT.esc(subject)}">
+        const img = OT.subjectImage(subject, n);
+        const pos = ['50% 50%', '25% 40%', '75% 55%', '50% 20%', '50% 80%'][(n || 0) % 5];
+        const photo = img ? `<img src="${img}" alt="Ảnh minh họa môn ${OT.esc(subject)}" style="object-position:${pos}" loading="lazy" onerror="this.remove()"><span class="set-chip" style="color:${c[1]}">${OT.esc(OT.abbr(subject))}</span>` : '';
+        return `<div class="set-img${img ? ' set-photo' : ''}" style="background:${c[0]}">${photo}<svg viewBox="0 0 160 120" role="img" aria-label="Môn ${OT.esc(subject)}">
             <rect x="34" y="10" width="92" height="104" rx="8" fill="#fff" stroke="${c[1]}" stroke-width="3"/>
             <text x="80" y="58" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="28" fill="${c[1]}">${OT.esc(c[2])}</text>
             <path d="M50 76h60M50 88h60M50 100h36" stroke="${c[1]}" stroke-width="4" stroke-linecap="round" opacity=".45"/>
@@ -164,12 +186,15 @@
         });
         const out = document.getElementById('headerLogoutBtn');
         if (out) out.addEventListener('click', OT.logout);
-        // Chưa đăng nhập thì vào kho đề sẽ chuyển sang trang đăng nhập.
-        document.querySelectorAll('[data-require-auth]').forEach(el => {
-            el.addEventListener('click', e => {
-                if (!OT.user()) { e.preventDefault(); window.location.href = 'login.html'; }
+        // Chưa đăng nhập thì vào kho đề sẽ chuyển sang trang đăng nhập (bắt sự kiện ở cấp tài liệu nên áp dụng
+        // cả cho thẻ được vẽ sau bằng JavaScript).
+        if (!OT._authClick) {
+            OT._authClick = true;
+            document.addEventListener('click', e => {
+                const el = e.target.closest && e.target.closest('[data-require-auth]');
+                if (el && !OT.user()) { e.preventDefault(); window.location.href = 'login.html'; }
             });
-        });
+        }
     };
 
     OT.renderFooter = function () {
@@ -200,7 +225,7 @@
                     </ul>
                 </div>
             </div>
-            <div class="border-t border-brand-200 py-4 text-center text-xs text-slate-500">© 2026 Nhóm 40 – Sản phẩm phục vụ học tập.</div>
+            <div class="border-t border-brand-200 py-4 text-center text-xs text-slate-500">© 2026 Nhóm 40 – Sản phẩm phục vụ học tập. Ảnh minh họa: Unsplash (giấy phép Unsplash, danh sách tác giả trong assets/img/NGUON_ANH.md).</div>
         </footer>`;
     };
 

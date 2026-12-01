@@ -24,8 +24,16 @@ def seconds_locked(username: str) -> int:
     return max(0, int(until - time.time() + 0.999)) if until else 0
 
 
+def _purge(now: float) -> None:
+    """Dọn các tài khoản đã hết thời gian khóa để từ điển không phình mãi."""
+    for k in [k for k, (c, until) in _fails.items() if until and until <= now]:
+        _fails.pop(k, None)
+
+
 def record_failure(username: str) -> None:
     with _lock:
+        if len(_fails) > 1000:
+            _purge(time.time())
         count, until = _fails.get(_key(username), (0, 0.0))
         if until and until <= time.time():
             count, until = 0, 0.0  # hết thời gian khóa thì đếm lại từ đầu

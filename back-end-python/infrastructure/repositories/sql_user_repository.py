@@ -59,6 +59,12 @@ class SqlUserRepository(IUserRepository):
                 username,
             )
 
+    def update_password_by_id(self, user_id: int, new_password: str) -> bool:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("UPDATE Users SET Password = ? WHERE Id = ?", new_password, user_id)
+            return cur.rowcount > 0
+
     def get_all(self) -> List[User]:
         with get_db() as conn:
             cur = conn.cursor()

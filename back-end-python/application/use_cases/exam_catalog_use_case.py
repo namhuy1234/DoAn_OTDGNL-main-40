@@ -3,6 +3,8 @@ from typing import List, Optional
 
 from application.dto.exam_info import ExamInfoDto
 from application.interfaces.repositories import IExamRepository
+from application.rules import (EXAM_SUBJECTS, MAX_DESCRIPTION, MAX_EXAM_CODE, MAX_TITLE, check_length,
+                               normalize_subject)
 from domain.entities.exam import Exam
 
 
@@ -22,16 +24,22 @@ def _validate(dto: ExamInfoDto) -> Exam:
     title = (dto.Title or "").strip()
     if not title:
         raise ValueError("Vui lòng nhập tên bộ đề.")
-    minutes = int(dto.DurationMinutes or 0)
+    check_length("Tên bộ đề", title, MAX_TITLE)
+    try:
+        minutes = int(dto.DurationMinutes or 0)
+    except (TypeError, ValueError):
+        raise ValueError("Thời gian làm bài phải là số phút.")
     if not 1 <= minutes <= 300:
         raise ValueError("Thời gian làm bài phải từ 1 đến 300 phút.")
-    return Exam(
-        exam_code=(dto.ExamCode or "").strip(),
-        title=title,
-        subject_category=(dto.SubjectCategory or "").strip(),
-        duration_minutes=minutes,
-        description=(dto.Description or "").strip(),
-    )
+    code = (dto.ExamCode or "").strip()
+    check_length("Mã đề", code, MAX_EXAM_CODE)
+    subject = normalize_subject(dto.SubjectCategory)
+    if subject and subject not in EXAM_SUBJECTS:
+        raise ValueError("Môn học không hợp lệ. Chỉ nhận: " + ", ".join(EXAM_SUBJECTS) + ".")
+    description = (dto.Description or "").strip()
+    check_length("Mô tả", description, MAX_DESCRIPTION)
+    return Exam(exam_code=code, title=title, subject_category=subject, duration_minutes=minutes,
+                description=description)
 
 
 class ExamCatalogUseCase:

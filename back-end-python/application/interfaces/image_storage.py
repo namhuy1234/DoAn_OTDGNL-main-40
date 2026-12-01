@@ -8,6 +8,11 @@ class IImageStorage(ABC):
         ...
 
     @abstractmethod
+    def cloud_name(self) -> str:
+        """Tên kho ảnh (không phải khóa bí mật) để trang quản lý hiển thị."""
+        ...
+
+    @abstractmethod
     def upload(self, data: bytes, filename: str) -> dict:
         """Trả về {'url', 'public_id', 'width', 'height', 'bytes'}."""
         ...

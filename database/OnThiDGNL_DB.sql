@@ -1,23 +1,27 @@
--- Script tao CSDL OnThiDGNL_DB (SQL Server) + du lieu mau de chay thu / chup anh bao cao.
--- Chay: sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i database\OnThiDGNL_DB.sql
+-- Tạo CSDL OnThiDGNL_DB (SQL Server Express) và dữ liệu mẫu ban đầu: 2 tài khoản thử, 30 câu hỏi.
+-- Chạy: sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i database\OnThiDGNL_DB.sql
+-- Từ bản V12 tệp này AN TOÀN KHI CHẠY LẠI: không xóa bảng, không xóa dữ liệu; bảng nào đã có thì bỏ qua,
+-- dữ liệu mẫu chỉ thêm khi chưa có. Muốn xóa sạch để cài lại từ đầu thì dùng DatLai_CSDL_XoaHetDuLieu.sql.
+-- Thứ tự cài đầy đủ (hoặc chạy CaiDatCSDL.bat): OnThiDGNL_DB.sql -> BoSung_NganHangDe_8Mon.sql
+--   -> NangCap_V8_LichSu_HinhAnh.sql -> NangCap_V12_AnToan_DuLieu.sql
 IF DB_ID(N'OnThiDGNL_DB') IS NULL CREATE DATABASE OnThiDGNL_DB;
 GO
--- SQL Server Express mac dinh bat AUTO_CLOSE: CSDL tu dong dong khi ranh, lan ket noi dau tien
--- sau do co the bi qua thoi gian (loi 258, API tra HTTP 500). Tat AUTO_CLOSE de tranh loi nay.
+-- SQL Server Express mặc định bật AUTO_CLOSE: CSDL tự đóng khi rảnh, lần kết nối đầu tiên sau đó
+-- có thể quá thời gian (lỗi 258, API trả HTTP 500). Tắt AUTO_CLOSE để tránh lỗi này (BUG-16).
 ALTER DATABASE OnThiDGNL_DB SET AUTO_CLOSE OFF;
 GO
 USE OnThiDGNL_DB;
 GO
-IF OBJECT_ID(N'dbo.Questions') IS NOT NULL DROP TABLE dbo.Questions;
-IF OBJECT_ID(N'dbo.Users') IS NOT NULL DROP TABLE dbo.Users;
-GO
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
 CREATE TABLE dbo.Users (
     Id       INT IDENTITY(1,1) PRIMARY KEY,
     Username NVARCHAR(100) NOT NULL UNIQUE,
-    Password NVARCHAR(200) NOT NULL,
-    Role     NVARCHAR(20)  NOT NULL DEFAULT N'Student',
+    Password NVARCHAR(200) NOT NULL,          -- chuỗi băm PBKDF2-SHA256, không lưu mật khẩu thô
+    Role     NVARCHAR(20)  NOT NULL DEFAULT N'Student'
+             CONSTRAINT CK_Users_Role CHECK (Role IN (N'Admin', N'Student')),
     FullName NVARCHAR(200) NULL
 );
+IF OBJECT_ID(N'dbo.Questions', N'U') IS NULL
 CREATE TABLE dbo.Questions (
     Id              INT IDENTITY(1,1) PRIMARY KEY,
     Content         NVARCHAR(MAX) NOT NULL,
@@ -25,17 +29,39 @@ CREATE TABLE dbo.Questions (
     OptionB         NVARCHAR(500) NOT NULL,
     OptionC         NVARCHAR(500) NOT NULL,
     OptionD         NVARCHAR(500) NOT NULL,
-    CorrectAnswer   NVARCHAR(10)  NOT NULL,
-    SubjectCategory NVARCHAR(100) NOT NULL,
+    CorrectAnswer   NVARCHAR(10)  NOT NULL
+                    CONSTRAINT CK_Questions_CorrectAnswer CHECK (CorrectAnswer IN (N'A', N'B', N'C', N'D')),
+    SubjectCategory NVARCHAR(100) NOT NULL
+                    CONSTRAINT CK_Questions_Subject CHECK (SubjectCategory IN (N'Toán', N'Ngữ văn', N'Tiếng Anh',
+                        N'Vật lý', N'Hóa học', N'Sinh học', N'Địa lý', N'Lịch sử', N'Khác')),
     Explanation     NVARCHAR(MAX) NULL,
-    ExamCode        NVARCHAR(100) NULL
+    ExamCode        NVARCHAR(100) NULL,
+    ImageUrl        NVARCHAR(500) NULL         -- đường dẫn ảnh trên Cloudinary
 );
-CREATE INDEX IX_Questions_Subject_Exam ON dbo.Questions (SubjectCategory, ExamCode);
 GO
-INSERT INTO dbo.Users (Username, Password, Role, FullName) VALUES
- (N'admin',   N'Admin@123', N'Admin',   N'Quản trị viên'),
- (N'hocsinh', N'Hoc@1234',  N'Student', N'Nguyễn Văn An');
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Questions_Subject_Exam')
+    CREATE INDEX IX_Questions_Subject_Exam ON dbo.Questions (SubjectCategory, ExamCode);
 GO
+-- Hai tài khoản thử (chỉ dùng cục bộ): admin / Admin@123 và hocsinh / Hoc@1234.
+-- Mật khẩu đã băm sẵn bằng PBKDF2-SHA256 (200.000 vòng, có salt) nên CSDL không bao giờ chứa mật khẩu thô.
+IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Username = N'admin')
+    INSERT INTO dbo.Users (Username, Password, Role, FullName) VALUES (N'admin',
+        N'pbkdf2_sha256$200000$8f855ce11545949ca2921e1d4e67b7ed$0a628c96f2c7804c9462558e42d0f05cfc60c6c0d7d788b9771b53f20e4d0e02',
+        N'Admin', N'Quản trị viên');
+IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Username = N'hocsinh')
+    INSERT INTO dbo.Users (Username, Password, Role, FullName) VALUES (N'hocsinh',
+        N'pbkdf2_sha256$200000$1183cde611dcad3140015cf9670a5e0d$ebb7c4c930400cda448a0e6b53a53e1bc2bbdfddaa27be688b6447ceffb4ae10',
+        N'Student', N'Nguyễn Văn An');
+GO
+-- CSDL đã nâng cấp V12 có khóa ngoại Questions.ExamCode -> Exams: tạo trước 2 bộ đề mẫu nếu bảng Exams đã có.
+IF OBJECT_ID(N'dbo.Exams', N'U') IS NOT NULL
+    INSERT INTO dbo.Exams (ExamCode, Title, SubjectCategory, DurationMinutes)
+    SELECT v.Code, v.Title, N'Tổng hợp', v.Mins FROM (VALUES (N'ĐỀ-01', N'Đề tổng hợp nhiều môn', 35),
+                                                             (N'ĐỀ-02', N'Đề tổng hợp nhiều môn', 5)) v(Code, Title, Mins)
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.Exams e WHERE e.ExamCode = v.Code);
+GO
+-- 30 câu hỏi mẫu (đề ĐỀ-01, ĐỀ-02), chỉ thêm khi bảng câu hỏi còn trống.
+IF NOT EXISTS (SELECT 1 FROM dbo.Questions)
 INSERT INTO dbo.Questions (Content,OptionA,OptionB,OptionC,OptionD,CorrectAnswer,SubjectCategory,Explanation,ExamCode) VALUES
 -- TOAN
 (N'Giá trị của biểu thức 2^3 + 3^2 bằng bao nhiêu?',N'13',N'15',N'17',N'19',N'C',N'Toán',N'2^3 = 8, 3^2 = 9 nên tổng là 17.',N'ĐỀ-01'),

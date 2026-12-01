@@ -17,8 +17,16 @@
     <div id="siteHeader"></div>
 
     <main class="flex-1 py-10 px-4 flex items-center justify-center">
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
-            <div class="p-6 sm:p-10">
+        <div class="w-full max-w-5xl grid lg:grid-cols-2 bg-white rounded-3xl shadow-xl overflow-hidden">
+            <aside class="relative hidden lg:block min-h-[34rem]">
+                <img src="../assets/img/sinh-vien-ghi-bai.jpg" alt="Học sinh ghi chép khi ôn bài" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/25 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-8 text-white">
+                    <p class="text-2xl font-bold leading-snug">Tạo tài khoản để bắt đầu ôn thi</p>
+                    <p class="text-sm text-white/80 mt-2">Lịch sử làm bài, điểm theo môn và gợi ý môn cần ôn được lưu cho riêng bạn.</p>
+                </div>
+            </aside>
+            <div class="p-6 sm:p-10 lg:p-12 self-center">
             <div class="text-center mb-6">
                 <h1 class="text-2xl font-semibold">Tạo tài khoản mới</h1>
                 <p class="text-slate-500 text-sm mt-1">Đăng ký để bắt đầu ôn thi ĐGNL.</p>
@@ -34,9 +42,10 @@
                     <input id="regUsername" type="text" required placeholder="Chọn username..." class="field">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu (có số & ký tự đặc biệt)</label>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu (ít nhất 8 ký tự, có số và ký tự đặc biệt)</label>
                     <input id="regPassword" data-password type="password" required placeholder="Ví dụ: Abc@1234..." class="field">
                     <ul id="pwRules" class="mt-2 text-xs space-y-1 text-slate-500">
+                        <li data-rule="dodai">○ Dài từ 8 đến 128 ký tự</li>
                         <li data-rule="so">○ Có ít nhất một chữ số</li>
                         <li data-rule="dacbiet">○ Có ít nhất một ký tự đặc biệt</li>
                     </ul>
@@ -57,7 +66,7 @@
 
     <script src="../js/layout.js"></script>
     <script>
-        const API_BASE_URL = "http://localhost:8000/api";
+        const API_BASE_URL = OT.API;
 
         async function apiRequest(endpoint, method = "GET", data = null) {
             const options = {
@@ -76,7 +85,7 @@
         }
 
         // Báo ngay mật khẩu đã đúng luật chưa (cùng luật với máy chủ)
-        const RULES = { so: /[0-9]/, dacbiet: /[!@#$%^&*(),.?:{}|<>\-_+=~`\[\]\\/]/ };
+        const RULES = { dodai: /^.{8,128}$/s, so: /[0-9]/, dacbiet: /[!@#$%^&*(),.?:{}|<>\-_+=~`\[\]\\/;'"]/ };
         document.getElementById('regPassword').addEventListener('input', e => {
             document.querySelectorAll('#pwRules li').forEach(li => {
                 const ok = RULES[li.getAttribute('data-rule')].test(e.target.value);

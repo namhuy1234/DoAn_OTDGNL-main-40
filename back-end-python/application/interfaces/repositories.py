@@ -1,9 +1,13 @@
-"""Application: repository interfaces (Dependency Inversion)."""
+"""Application: repository interfaces (Dependency Inversion).
+
+Tầng Application chỉ biết các interface này; tầng Infrastructure cài đặt chúng bằng SQL Server.
+"""
 from abc import ABC, abstractmethod
 from typing import List, Optional
 
 from domain.entities.exam import Exam
-from domain.entities.exam_result import ExamAttempt
+from domain.entities.exam_result import AnswerRecord, ExamAttempt
+from domain.entities.exam_session import ExamSession
 from domain.entities.question import Question
 from domain.entities.user import User
 
@@ -30,6 +34,10 @@ class IUserRepository(ABC):
         ...
 
     @abstractmethod
+    def update_password_by_id(self, user_id: int, new_password: str) -> bool:
+        ...
+
+    @abstractmethod
     def get_all(self) -> List[User]:
         ...
 
@@ -52,6 +60,11 @@ class IQuestionRepository(ABC):
         ...
 
     @abstractmethod
+    def create_many(self, questions: List[Question]) -> List[int]:
+        """Thêm nhiều câu trong MỘT giao dịch: lỗi một câu thì không câu nào được lưu."""
+        ...
+
+    @abstractmethod
     def update(self, question_id: int, question: Question) -> bool:
         ...
 
@@ -70,8 +83,8 @@ class IQuestionRepository(ABC):
 
 class IExamResultRepository(ABC):
     @abstractmethod
-    def create(self, attempt: ExamAttempt, answers: Optional[List[tuple]] = None) -> int:
-        """answers: danh sách (question_id, selected_answer, is_correct) của bài làm."""
+    def create(self, attempt: ExamAttempt, answers: Optional[List[AnswerRecord]] = None) -> int:
+        """Lưu lượt làm và bài làm chi tiết (kèm bản chụp câu hỏi) trong cùng một giao dịch."""
         ...
 
     @abstractmethod
@@ -79,7 +92,7 @@ class IExamResultRepository(ABC):
         ...
 
     @abstractmethod
-    def get_answers(self, result_id: int) -> List[tuple]:
+    def get_answers(self, result_id: int) -> List[AnswerRecord]:
         ...
 
     @abstractmethod
@@ -92,6 +105,34 @@ class IExamResultRepository(ABC):
 
     @abstractmethod
     def get_all(self) -> List[ExamAttempt]:
+        ...
+
+
+class IExamSessionRepository(ABC):
+    @abstractmethod
+    def create(self, user_id: int, exam_code: str, seconds: int) -> ExamSession:
+        """Mở lượt thi: máy chủ ghi giờ bắt đầu và hạn nộp = giờ bắt đầu + seconds."""
+        ...
+
+    @abstractmethod
+    def get_by_id(self, session_id: int) -> Optional[ExamSession]:
+        ...
+
+    @abstractmethod
+    def claim(self, session_id: int, user_id: int, grace_seconds: int) -> Optional[ExamSession]:
+        """Đánh dấu đã nộp nếu lượt thi của đúng người, chưa nộp và còn hạn (cộng thời gian ân hạn).
+
+        Trả về None nếu không nhận được (đã nộp, hết hạn, hoặc không phải của người này).
+        """
+        ...
+
+    @abstractmethod
+    def attach_result(self, session_id: int, result_id: int) -> None:
+        ...
+
+    @abstractmethod
+    def has_active(self, user_id: int, exam_code: str, grace_seconds: int) -> bool:
+        """Người này đang có lượt thi thử của đề này chưa nộp và còn trong hạn hay không."""
         ...
 
 

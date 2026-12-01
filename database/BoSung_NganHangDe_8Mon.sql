@@ -4,6 +4,46 @@
 USE OnThiDGNL_DB;
 SET NOCOUNT ON;
 GO
+-- Từ bản V12, Questions.ExamCode có khóa ngoại tới Exams: nếu CSDL đã có bảng Exams thì tạo trước các bộ đề
+-- (chạy lại tệp này trên CSDL đã nâng cấp không bị lỗi khóa ngoại).
+IF OBJECT_ID(N'dbo.Exams', N'U') IS NOT NULL
+    INSERT INTO dbo.Exams (ExamCode, Title, SubjectCategory, DurationMinutes)
+    SELECT v.Code, v.Title, v.Subj, v.Mins FROM (VALUES
+        (N'DIALY-CD20', N'DIALY-CD20', N'Địa lý', 25),
+        (N'DIALY-DE01', N'DIALY-DE01', N'Địa lý', 15),
+        (N'DIALY-DE02', N'DIALY-DE02', N'Địa lý', 15),
+        (N'DIALY-DE03', N'DIALY-DE03', N'Địa lý', 15),
+        (N'HOAHOC-CD20', N'HOAHOC-CD20', N'Hóa học', 25),
+        (N'HOAHOC-DE01', N'HOAHOC-DE01', N'Hóa học', 15),
+        (N'HOAHOC-DE02', N'HOAHOC-DE02', N'Hóa học', 15),
+        (N'HOAHOC-DE03', N'HOAHOC-DE03', N'Hóa học', 15),
+        (N'LICHSU-CD20', N'LICHSU-CD20', N'Lịch sử', 25),
+        (N'LICHSU-DE01', N'LICHSU-DE01', N'Lịch sử', 15),
+        (N'LICHSU-DE02', N'LICHSU-DE02', N'Lịch sử', 15),
+        (N'LICHSU-DE03', N'LICHSU-DE03', N'Lịch sử', 15),
+        (N'NGUVAN-CD20', N'NGUVAN-CD20', N'Ngữ văn', 25),
+        (N'NGUVAN-DE01', N'NGUVAN-DE01', N'Ngữ văn', 15),
+        (N'NGUVAN-DE02', N'NGUVAN-DE02', N'Ngữ văn', 15),
+        (N'NGUVAN-DE03', N'NGUVAN-DE03', N'Ngữ văn', 15),
+        (N'SINH10-GK1-DE03', N'SINH10-GK1-DE03', N'Sinh học', 15),
+        (N'SINH10-GK1-MD01', N'SINH10-GK1-MD01', N'Sinh học', 15),
+        (N'SINH10-GK1-MD02', N'SINH10-GK1-MD02', N'Sinh học', 15),
+        (N'SINH10-NHANBIET-20C', N'SINH10-NHANBIET-20C', N'Sinh học', 25),
+        (N'TIENGANH-CD20', N'TIENGANH-CD20', N'Tiếng Anh', 25),
+        (N'TIENGANH-DE01', N'TIENGANH-DE01', N'Tiếng Anh', 15),
+        (N'TIENGANH-DE02', N'TIENGANH-DE02', N'Tiếng Anh', 15),
+        (N'TIENGANH-DE03', N'TIENGANH-DE03', N'Tiếng Anh', 15),
+        (N'TOAN-CD20', N'TOAN-CD20', N'Toán', 25),
+        (N'TOAN-DE01', N'TOAN-DE01', N'Toán', 15),
+        (N'TOAN-DE02', N'TOAN-DE02', N'Toán', 15),
+        (N'TOAN-DE03', N'TOAN-DE03', N'Toán', 15),
+        (N'VATLY-CD20', N'VATLY-CD20', N'Vật lý', 25),
+        (N'VATLY-DE01', N'VATLY-DE01', N'Vật lý', 15),
+        (N'VATLY-DE02', N'VATLY-DE02', N'Vật lý', 15),
+        (N'VATLY-DE03', N'VATLY-DE03', N'Vật lý', 15)
+    ) v(Code, Title, Subj, Mins)
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.Exams e WHERE e.ExamCode = v.Code);
+GO
 -- Toán: TOAN-DE01 (12 cau)
 IF NOT EXISTS (SELECT 1 FROM dbo.Questions WHERE ExamCode = N'TOAN-DE01')
 INSERT INTO dbo.Questions (Content,OptionA,OptionB,OptionC,OptionD,CorrectAnswer,SubjectCategory,Explanation,ExamCode) VALUES

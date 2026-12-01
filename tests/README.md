@@ -1,13 +1,20 @@
-# Bo kiem thu API (Nhom 40)
+# Bộ kiểm thử (nhóm 40)
 
-Chay khi back-end dang chay o http://127.0.0.1:8000 va co CSDL OnThiDGNL_DB (tep database/OnThiDGNL_DB.sql).
+Chạy khi back-end ở http://127.0.0.1:8000, front-end ở http://localhost:5500 và CSDL OnThiDGNL_DB đã cài bằng
+`database\CaiDatCSDL.bat`. Cài thư viện kiểm thử: `pip install coverage hypothesis playwright PyJWT pyodbc`.
 
-    python tests/apitest_full.py     # 31 test case chuc nang (TC01-TC31) + do thoi gian phan hoi (50 lan/API)
-    python tests/apitest_extra.py    # 8 test case bo sung kiem tra loi da biet (TC32-TC39)
+| Tệp | Nội dung | Kết quả ngày 01/12/2026 |
+|---|---|---|
+| apitest_full.py | TC01–TC31 chức năng, đo thời gian phản hồi | 31/31 |
+| apitest_extra.py | TC32–TC39 các lỗi cũ | 8/8 |
+| kiemthu_hopden.py | Phân vùng tương đương, giá trị biên, bảng quyết định, đoán lỗi | 30/30 |
+| kiemthu_v8.py | Lịch sử, thống kê, bộ đề, người dùng, Cloudinary | 56/57 (CL03 chưa đạt vì máy chưa có khóa Cloudinary thật) |
+| kiemthu_v12.py | Ôn tập, phân quyền theo CSDL, lượt thi, độ dài, mật khẩu, upload, CORS, ràng buộc | 44/44 |
+| kiemthu_thuoctinh.py | Thuộc tính (Hypothesis, 100 mẫu mỗi thuộc tính) | 5/5 |
+| kiemthu_giaodien.py | Giao diện đầu cuối (Playwright, Edge) | 18/18 |
+| kiemthu_tai.py | 10, 25, 50 người dùng đồng thời | 850 yêu cầu, 0 lỗi |
+| kiemthu_hoptrang.py | 7 đường cơ sở của register, độ phủ (coverage.py) | 7/7, độ phủ 93% |
+| postman/OnThiDGNL.postman_collection.json | `npx newman run tests/postman/OnThiDGNL.postman_collection.json` | 19 request, 30 kiểm tra, 0 lỗi |
 
-Ket qua lan chay ngay 26/10/2026 (Windows 11, Python 3.13, SQL Server Express 2022):
-- TC01-TC31: 31/31 dat. TC32-TC39: 0/8 dat (cac loi nghiep vu/bao mat da biet, xem bao cao muc 4.5.6 va 4.8.3).
-- Ket qua dang JSON: apitest_full.result.json, apitest_v2.result.json, perf.result.json.
-- Cac script tao du lieu tam (tai khoan tmpuser, cau hoi TMP) va can xoa bang SQL sau khi chay:
-  DELETE FROM Users WHERE Username='tmpuser'; DELETE FROM Questions WHERE ExamCode IN ('TMP','VERIFY-TMP');
-- apitest_full.py can quyen ghi thu muc hien tai (xuat file JSON). apitest_extra.py can thu vien PyJWT va pyodbc.
+`kiemthu_hoptrang.py` tự khởi động back-end riêng ở cổng 8000: tắt back-end đang chạy trước khi chạy tệp này.
+Các tệp `*.result.json` là kết quả lưu từ các lần đo.

@@ -18,8 +18,13 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <nav class="text-sm text-slate-500 mb-6" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <a href="admin.html" class="hover:text-brand-600">Quản trị</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Người dùng</span></nav>
         <div id="adminTabs"></div>
-        <h1 class="text-2xl font-semibold mb-1">Quản lý người dùng</h1>
-        <p class="text-slate-500 text-sm mb-6">Xem tài khoản, đổi vai trò, xóa tài khoản và theo dõi kết quả làm bài của học sinh. Mật khẩu được băm, không hiển thị ở đây.</p>
+        <div class="page-hero">
+            <img class="bg" src="../assets/img/hero-hoc-nhom-thu-vien.jpg" alt="">
+            <div class="inner">
+                <div><span class="eyebrow">Trang quản trị</span><h1>Quản lý người dùng</h1><p class="lead">Xem tài khoản, đổi vai trò, cấp mật khẩu tạm, xóa tài khoản và theo dõi kết quả của học sinh. Mật khẩu được băm, không hiển thị.</p></div>
+                
+            </div>
+        </div>
 
         <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
             <p class="font-bold">Bạn không có quyền admin.</p>
@@ -28,10 +33,10 @@
 
         <div id="content" class="hidden space-y-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="card p-4 text-center"><div id="oUsers" class="text-2xl font-semibold text-brand-600">–</div><div class="text-xs text-slate-500">tài khoản</div></div>
-                <div class="card p-4 text-center"><div id="oStudents" class="text-2xl font-semibold text-brand-600">–</div><div class="text-xs text-slate-500">học sinh đã làm bài</div></div>
-                <div class="card p-4 text-center"><div id="oAttempts" class="text-2xl font-semibold text-brand-600">–</div><div class="text-xs text-slate-500">lượt làm bài</div></div>
-                <div class="card p-4 text-center"><div id="oAvg" class="text-2xl font-semibold text-brand-600">–</div><div class="text-xs text-slate-500">điểm trung bình</div></div>
+                <div class="stat-card"><span class="stat-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h5M19.5 8.5v5"/></svg></span><div class="min-w-0"><div id="oUsers" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">tài khoản</div></div></div>
+                <div class="stat-card"><span class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/></svg></span><div class="min-w-0"><div id="oStudents" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">học sinh đã làm bài</div></div></div>
+                <div class="stat-card"><span class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div class="min-w-0"><div id="oAttempts" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">lượt làm bài</div></div></div>
+                <div class="stat-card"><span class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="min-w-0"><div id="oAvg" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">điểm trung bình</div></div></div>
             </div>
 
             <div class="card p-5">
@@ -103,7 +108,7 @@
                     <td class="py-2.5 pr-3 text-center">${u.Attempts}</td>
                     <td class="py-2.5 pr-3 text-right font-semibold">${u.AverageScore == null ? '–' : u.AverageScore + '%'}</td>
                     <td class="py-2.5 pr-3 whitespace-nowrap text-slate-500">${OT.esc(OT.fmtTime(u.LastSubmittedAt) || '–')}</td>
-                    <td class="py-2.5 text-right">${self ? '' : `<button type="button" data-del="${u.Id}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa</button>`}</td>
+                    <td class="py-2.5 text-right whitespace-nowrap">${self ? '' : `<button type="button" data-reset="${u.Id}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-brand-700 border border-brand-200 hover:bg-brand-50 transition mr-1">Cấp mật khẩu tạm</button><button type="button" data-del="${u.Id}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa</button>`}</td>
                 </tr>`;
             }).join('') || '<tr><td colspan="8" class="py-4 text-center text-slate-500">Không có tài khoản phù hợp.</td></tr>';
 
@@ -114,6 +119,16 @@
                     say(`Đã đổi vai trò tài khoản ID ${id} thành ${sel.value}.`, true);
                     await load();
                 } catch (err) { say(err.message); await load(); }
+            }));
+            // Hỗ trợ "Quên mật khẩu": cấp mật khẩu tạm, người dùng đăng nhập bằng mật khẩu này rồi tự đổi mật khẩu mới.
+            document.querySelectorAll('[data-reset]').forEach(btn => btn.addEventListener('click', async () => {
+                const id = Number(btn.getAttribute('data-reset'));
+                const u = users.find(x => x.Id === id);
+                if (!confirm(`Cấp mật khẩu tạm cho tài khoản "${u.Username}"? Mật khẩu cũ của tài khoản này sẽ không dùng được nữa.`)) return;
+                try {
+                    const r = await OT.api(`/Users/${id}/reset-password`, { method: 'POST' });
+                    say(`Mật khẩu tạm của ${u.Username}: ${r.TemporaryPassword} (chỉ hiện một lần, hãy báo người dùng đổi mật khẩu ngay).`, true);
+                } catch (err) { say(err.message); }
             }));
             document.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
                 const id = Number(btn.getAttribute('data-del'));

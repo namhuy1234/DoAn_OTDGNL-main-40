@@ -16,22 +16,92 @@
     <div id="siteHeader"></div>
 
     <main>
+        <!-- Phần đầu: giới thiệu và ảnh học sinh ôn thi -->
+        <section class="hero-bg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-brand-200 text-brand-700 text-sm font-semibold shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-brand-600"></span>Ôn thi Đánh giá năng lực
+                    </span>
+                    <h1 class="mt-4 text-3xl sm:text-5xl font-bold leading-tight"><span class="title-accent">Kho đề luyện thi</span><br><span class="title-blue">đánh giá năng lực</span></h1>
+                    <p class="mt-4 text-slate-600 text-lg max-w-xl">Luyện tập với <b id="statQuestions" class="text-slate-900">–</b> câu hỏi và <b id="statSets" class="text-slate-900">–</b> bộ đề thuộc <b id="statSubjects" class="text-slate-900">–</b> môn học. Nộp bài là biết điểm ngay, có đáp án và lời giải từng câu.</p>
+
+                    <!-- Khi chưa đăng nhập -->
+                    <div id="guestActions" class="mt-7 flex flex-wrap gap-3">
+                        <a href="kho-de-thi.html" data-require-auth class="px-6 py-3 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-md transition">Bắt đầu ôn thi</a>
+                        <a href="register.html" class="px-6 py-3 rounded-full font-semibold text-brand-700 bg-white border border-brand-300 hover:bg-brand-50 transition">Tạo tài khoản miễn phí</a>
+                    </div>
+                    <!-- Khi đã đăng nhập -->
+                    <div id="userActions" class="hidden mt-7 flex-col sm:flex-row sm:items-center gap-3">
+                        <p class="text-slate-700">Xin chào <b id="welcomeName" class="text-brand-700"></b></p>
+                        <a id="goExamBtn" href="kho-de-thi.html" class="px-5 py-2.5 rounded-full text-sm text-white font-semibold bg-brand-600 hover:bg-brand-700 transition text-center">Vào kho đề thi</a>
+                        <a id="goAdminBtn" href="admin.html" class="hidden px-5 py-2.5 rounded-full text-sm font-semibold text-brand-700 bg-white border border-brand-300 hover:bg-brand-50 transition text-center">Vào trang quản trị</a>
+                        <button id="heroLogoutBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-semibold text-brand-600 bg-white border border-brand-300 hover:bg-brand-50 transition">Đăng xuất</button>
+                    </div>
+
+                    <ul class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl text-sm">
+                        <li class="flex items-center gap-2 rounded-2xl bg-white border border-brand-100 px-3 py-2.5"><span class="text-brand-600 font-bold">✓</span>Chấm điểm tức thì</li>
+                        <li class="flex items-center gap-2 rounded-2xl bg-white border border-brand-100 px-3 py-2.5"><span class="text-brand-600 font-bold">✓</span>Lời giải từng câu</li>
+                        <li class="flex items-center gap-2 rounded-2xl bg-white border border-brand-100 px-3 py-2.5"><span class="text-brand-600 font-bold">✓</span>Thi thử có đếm giờ</li>
+                    </ul>
+                </div>
+                <div class="relative">
+                    <img src="../assets/img/hero-hoc-nhom-thu-vien.jpg" alt="Học sinh cùng ôn bài trong thư viện" class="w-full aspect-[4/3] object-cover rounded-[2rem] shadow-xl">
+                    <div class="float-card -bottom-6 left-3 sm:-left-6">
+                        <span class="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 font-bold">A</span>
+                        <div><p class="text-sm font-semibold text-slate-800">Trắc nghiệm A, B, C, D</p><p class="text-xs text-slate-500">Đúng cấu trúc đề ĐGNL</p></div>
+                    </div>
+                    <div class="float-card -top-5 right-3 sm:-right-4">
+                        <span class="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+                            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+                        </span>
+                        <div><p class="text-sm font-semibold text-slate-800">Thi thử có giờ</p><p class="text-xs text-slate-500">Hết giờ tự nộp bài</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dải số liệu lấy từ API -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-9 relative z-10">
+            <div class="stat-band">
+                <div><b id="bandQuestions">–</b><span>câu hỏi trắc nghiệm</span></div>
+                <div><b id="bandSets">–</b><span>bộ đề luyện thi</span></div>
+                <div><b id="bandSubjects">–</b><span>môn học</span></div>
+                <div><b>2</b><span>chế độ: ôn tập, thi thử</span></div>
+            </div>
+        </div>
+
+        <!-- Ba bước ôn thi, mỗi bước một ảnh -->
+        <section data-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Ôn thi</span> <span class="title-blue">chỉ với 3 bước</span></h2>
+                <p class="text-slate-600">Từ chọn đề đến xem lời giải, tất cả trên một trang web.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <a href="kho-de-thi.html" data-require-auth class="step-card"><img src="../assets/img/phong-thi-may-tinh.jpg" alt="Học sinh chọn đề trên máy tính" loading="lazy"><div><span class="step-num">1</span><h3 class="text-xl font-semibold">Chọn bộ đề</h3><p class="text-sm text-slate-100 mt-1">Lọc theo môn, tìm theo mã đề, xem trước số câu và thời gian làm bài.</p></div></a>
+                <a href="kho-de-thi.html" data-require-auth class="step-card"><img src="../assets/img/lam-bai-thi.jpg" alt="Học sinh đang làm bài thi" loading="lazy"><div><span class="step-num">2</span><h3 class="text-xl font-semibold">Làm bài có tính giờ</h3><p class="text-sm text-slate-100 mt-1">Máy chủ giữ giờ, hết giờ tự nộp; hoặc chọn chế độ ôn tập từng câu.</p></div></a>
+                <a href="lich-su.html" data-require-auth class="step-card"><img src="../assets/img/sinh-vien-ghi-bai.jpg" alt="Sinh viên ghi chép khi xem lại bài" loading="lazy"><div><span class="step-num">3</span><h3 class="text-xl font-semibold">Xem lời giải, theo dõi</h3><p class="text-sm text-slate-100 mt-1">Xem lại từng câu, thống kê theo môn và bảng thành tích.</p></div></a>
+            </div>
+        </section>
+
+        <!-- Khóa ôn theo môn: mỗi môn một ảnh minh họa -->
+        <section id="khoa-on" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Khóa ôn</span> <span class="title-blue">theo môn</span></h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">8 môn của kỳ thi, mỗi môn có nhiều bộ đề với thời gian làm bài riêng, đáp án và lời giải chi tiết.</p>
+            </div>
+            <div id="courseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <p class="text-slate-500 text-sm">Đang tải các môn học...</p>
+            </div>
+        </section>
+
         <!-- Kho đề theo môn -->
-        <section class="relative pt-12 pb-16">
+        <section class="relative pt-6 pb-16">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-8">
-                    <h1 class="text-3xl sm:text-4xl font-semibold mb-4"><span class="title-accent">Kho đề luyện thi</span> <span class="title-blue">đánh giá năng lực</span></h1>
-                    <p class="text-slate-600 max-w-2xl mx-auto">Luyện tập với <b id="statQuestions" class="text-slate-900">–</b> câu hỏi và <b id="statSets" class="text-slate-900">–</b> bộ đề thuộc <b id="statSubjects" class="text-slate-900">–</b> môn học. Nộp bài là biết điểm ngay, có đáp án và lời giải từng câu.</p>
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Bộ đề</span> <span class="title-blue">nổi bật</span></h2>
+                    <p class="text-slate-600">Chọn môn để xem nhanh các bộ đề, bấm vào bộ đề để làm bài ngay.</p>
                 </div>
-
-                <!-- Khi đã đăng nhập -->
-                <div id="userActions" class="hidden flex-col sm:flex-row items-center justify-center gap-3 mb-8">
-                    <p class="text-slate-700">Xin chào <b id="welcomeName" class="text-brand-700"></b></p>
-                    <a id="goExamBtn" href="kho-de-thi.html" class="px-5 py-2 rounded-full text-sm text-white font-semibold bg-brand-600 hover:bg-brand-700 transition">Vào kho đề thi</a>
-                    <a id="goAdminBtn" href="admin.html" class="hidden px-5 py-2 rounded-full text-sm font-semibold text-brand-700 border border-brand-300 hover:bg-brand-50 transition">Vào trang quản trị</a>
-                    <button id="heroLogoutBtn" type="button" class="px-5 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition">Đăng xuất</button>
-                </div>
-
                 <div id="homeTabs" class="relative z-10 flex md:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6"></div>
             </div>
             <div class="bg-wave pt-16 pb-14 -mt-10">
@@ -48,20 +118,26 @@
                 <p class="text-slate-800">Ôn đúng môn, làm đúng đề, thấy rõ mình tiến bộ qua từng bộ đề cùng Ôn Thi ĐGNL</p>
             </div>
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="card-soft">
-                    <div class="icon-circle"><svg viewBox="0 0 24 24" class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 8h6M9 12h6"/></svg></div>
-                    <h3 class="text-xl font-semibold mb-2">Luyện đề đúng môn</h3>
-                    <p class="text-slate-800 leading-relaxed">Chọn môn còn yếu, tìm nhanh bộ đề theo mã đề và tập trung ôn đúng phần bạn cần.</p>
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/luyen-de-trac-nghiem.jpg" alt="Tô đáp án trên phiếu trả lời trắc nghiệm" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Luyện đề đúng môn</h3>
+                        <p class="text-slate-800 leading-relaxed">Chọn môn còn yếu, tìm nhanh bộ đề theo mã đề và tập trung ôn đúng phần bạn cần.</p>
+                    </div>
                 </div>
-                <div class="card-soft">
-                    <div class="icon-circle"><svg viewBox="0 0 24 24" class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
-                    <h3 class="text-xl font-semibold mb-2">Hiểu rõ từng câu</h3>
-                    <p class="text-slate-800 leading-relaxed">Nộp bài là biết điểm ngay, xem đáp án đúng và lời giải để không lặp lại lỗi sai.</p>
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/ghi-chep-on-bai.jpg" alt="Học sinh ghi chép lời giải khi ôn bài" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Hiểu rõ từng câu</h3>
+                        <p class="text-slate-800 leading-relaxed">Nộp bài là biết điểm ngay, xem đáp án đúng và lời giải để không lặp lại lỗi sai.</p>
+                    </div>
                 </div>
-                <div class="card-soft">
-                    <div class="icon-circle"><svg viewBox="0 0 24 24" class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div>
-                    <h3 class="text-xl font-semibold mb-2">Theo dõi thành tích</h3>
-                    <p class="text-slate-800 leading-relaxed">Lưu điểm cao nhất của từng bộ đề, so sức trên bảng thành tích để có thêm động lực ôn tập.</p>
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/an-mung-ket-qua.jpg" alt="Học sinh vui mừng khi đạt điểm cao" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Theo dõi thành tích</h3>
+                        <p class="text-slate-800 leading-relaxed">Lưu điểm cao nhất của từng bộ đề, so sức trên bảng thành tích để có thêm động lực ôn tập.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -88,12 +164,24 @@
                 <p class="text-slate-500 text-sm">Đang tải tin tức...</p>
             </div>
         </section>
+        <!-- Dải kêu gọi thi thử -->
+        <section class="relative overflow-hidden">
+            <img src="../assets/img/phong-thi-may-tinh.jpg" alt="Phòng thi làm bài trên máy tính" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-800/90 via-brand-700/70 to-brand-600/25"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid md:grid-cols-[1fr_auto] items-center gap-6 text-white">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Làm quen áp lực phòng thi trước ngày thi thật</h2>
+                    <p class="mt-2 text-white/85 max-w-2xl">Chế độ thi thử đếm giờ theo máy chủ, hết giờ tự nộp bài; kết quả lưu vào lịch sử để bạn xem lại từng câu và theo dõi tiến bộ.</p>
+                </div>
+                <a href="kho-de-thi.html" data-require-auth class="justify-self-start md:justify-self-end px-7 py-3 rounded-full bg-white text-brand-700 font-semibold hover:bg-brand-50 shadow-md transition">Vào thi thử</a>
+            </div>
+        </section>
     </main>
 
     <div id="siteFooter"></div>
     <script src="../js/layout.js"></script>
     <script>
-        const API_BASE_URL = "http://localhost:8000/api";
+        const API_BASE_URL = OT.API;
         const _u = OT.user();
 
         // Hiển thị theo trạng thái đăng nhập
@@ -102,6 +190,7 @@
             ua.classList.remove('hidden'); ua.classList.add('flex');
             document.getElementById('welcomeName').textContent = _u.FullName || _u.Username || '';
             if (OT.isAdmin()) document.getElementById('goAdminBtn').classList.remove('hidden');
+            document.getElementById('guestActions').classList.add('hidden');
         }
         document.getElementById('heroLogoutBtn').addEventListener('click', OT.logout);
 
@@ -124,9 +213,9 @@
             const sets = allSets.filter(s => s.subject === activeTab);
             const total = sets.reduce((n, s) => n + s.count, 0);
             const url = c => 'exam.html?subject=' + encodeURIComponent(activeTab) + '&examCode=' + encodeURIComponent(c);
-            const cards = sets.slice(0, 5).map(s => `
+            const cards = sets.slice(0, 5).map((s, i) => `
                 <a href="${url(s.code)}" class="set-card flex flex-col">
-                    ${OT.cover(s.subject)}
+                    ${OT.cover(s.subject, i)}
                     <h3 class="font-semibold text-lg px-1 mt-4 break-words">${OT.esc(s.code)}</h3>
                     <p class="text-right font-semibold text-blue-700 mt-auto pt-6 px-1">${s.count} câu hỏi</p>
                 </a>`).join('');
@@ -139,6 +228,23 @@
                         <a href="kho-de-thi.html?subject=${encodeURIComponent(activeTab)}" data-require-auth class="inline-block px-6 py-2 rounded-full font-semibold bg-white text-brand-700 hover:bg-brand-50 transition">Xem tất cả</a>
                     </div>
                 </div>${cards}` : '<div class="set-card sm:col-span-2 lg:col-span-3 text-center text-slate-500">Môn này chưa có bộ đề nào.</div>';
+        }
+
+        // Khóa ôn theo môn: ảnh môn học, số bộ đề và số câu lấy từ dữ liệu thật.
+        function renderCourses() {
+            const box = document.getElementById('courseGrid');
+            box.innerHTML = OT.SUBJECTS.map(([mon]) => {
+                const sets = allSets.filter(x => x.subject === mon);
+                const total = sets.reduce((n, x) => n + x.count, 0);
+                return `<a href="kho-de-thi.html?subject=${encodeURIComponent(mon)}" data-require-auth class="course-card">
+                    ${OT.cover(mon)}
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="font-semibold text-lg">Ôn thi môn ${OT.esc(mon)}</h3>
+                        <p class="text-sm text-slate-500 mt-1">${sets.length} bộ đề · ${total} câu hỏi</p>
+                        <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">Vào ôn ngay <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>`;
+            }).join('');
         }
 
         let lbRows = [];
@@ -244,8 +350,13 @@
                 OT.countUp(document.getElementById('statQuestions'), questions.length);
                 OT.countUp(document.getElementById('statSets'), allSets.length);
                 OT.countUp(document.getElementById('statSubjects'), subjects.length);
+                OT.countUp(document.getElementById('bandQuestions'), questions.length);
+                OT.countUp(document.getElementById('bandSets'), allSets.length);
+                OT.countUp(document.getElementById('bandSubjects'), subjects.length);
                 renderHomeSets();
+                renderCourses();
             } catch (err) {
+                document.getElementById('courseGrid').innerHTML = '';
                 document.getElementById('homeSets').innerHTML = '<div class="set-card sm:col-span-2 lg:col-span-3 text-center text-sm text-slate-500">Chưa kết nối được máy chủ. Vui lòng thử lại sau.</div>';
             }
         }

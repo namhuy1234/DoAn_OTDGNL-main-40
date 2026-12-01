@@ -7,9 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from application.dto.common import aliases
 from application.use_cases.user_use_case import UserUseCase
-from infrastructure.repositories.sql_exam_result_repository import SqlExamResultRepository
-from infrastructure.repositories.sql_user_repository import SqlUserRepository
 from presentation.dependencies.auth import require_admin
+from presentation.dependencies.container import user_use_case
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -17,11 +16,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 class RoleDto(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    Role: Annotated[Optional[str], Field(validation_alias=aliases("Role"))] = None
-
-
-def _use_case() -> UserUseCase:
-    return UserUseCase(SqlUserRepository(), SqlExamResultRepository())
+    Role: Annotated[Optional[str], Field(validation_alias=aliases("Role"), max_length=20)] = None
 
 
 def _error(err: Exception) -> PlainTextResponse:
@@ -30,23 +25,35 @@ def _error(err: Exception) -> PlainTextResponse:
 
 
 @router.get("")
-async def get_users(admin_user: dict = Depends(require_admin)):
-    return _use_case().get_all()
+async def get_users(admin_user: dict = Depends(require_admin), use_case: UserUseCase = Depends(user_use_case)):
+    return use_case.get_all()
 
 
 @router.put("/{user_id}/role")
-async def change_role(user_id: int = Path(...), body: Optional[RoleDto] = None, admin_user: dict = Depends(require_admin)):
+async def change_role(user_id: int = Path(...), body: Optional[RoleDto] = None, admin_user: dict = Depends(require_admin),
+                      use_case: UserUseCase = Depends(user_use_case)):
     try:
-        _use_case().change_role(user_id, body.Role if body else None, admin_user.get("user_id"))
+        use_case.change_role(user_id, body.Role if body else None, admin_user.get("user_id"))
     except (ValueError, PermissionError, LookupError) as err:
         return _error(err)
     return {"Message": "Đã cập nhật vai trò."}
 
 
-@router.delete("/{user_id}")
-async def delete_user(user_id: int = Path(...), admin_user: dict = Depends(require_admin)):
+@router.post("/{user_id}/reset-password")
+async def reset_password(user_id: int = Path(...), admin_user: dict = Depends(require_admin),
+                         use_case: UserUseCase = Depends(user_use_case)):
+    """Hỗ trợ "Quên mật khẩu": admin cấp mật khẩu tạm cho học sinh."""
     try:
-        _use_case().delete(user_id, admin_user.get("user_id"))
+        return use_case.reset_password(user_id, admin_user.get("user_id"))
+    except (PermissionError, LookupError) as err:
+        return _error(err)
+
+
+@router.delete("/{user_id}")
+async def delete_user(user_id: int = Path(...), admin_user: dict = Depends(require_admin),
+                      use_case: UserUseCase = Depends(user_use_case)):
+    try:
+        use_case.delete(user_id, admin_user.get("user_id"))
     except (PermissionError, LookupError) as err:
         return _error(err)
     return {"Message": "Đã xóa người dùng và lịch sử làm bài của người đó."}

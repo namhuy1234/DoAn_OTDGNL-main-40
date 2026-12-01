@@ -16,7 +16,8 @@ if len(JWT_SECRET_KEY) < 32:
     warnings.warn("Chưa đặt JWT_SECRET_KEY (>= 32 ký tự) trong .env, dùng khóa tạm ngẫu nhiên.")
     JWT_SECRET_KEY = secrets.token_urlsafe(48)
 JWT_ALGORITHM = "HS256"
-JWT_EXPIRE_MINUTES = 60 * 24
+# Token sống mặc định 8 giờ (một buổi ôn thi); đổi bằng JWT_EXPIRE_MINUTES trong .env.
+JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
 
 
 class JwtTokenService(ITokenService):

@@ -1,8 +1,8 @@
-"""Infrastructure: SQL Server implementation of IExamResultRepository (bảng ExamResults)."""
+"""Infrastructure: SQL Server implementation of IExamResultRepository (bảng ExamResults, ExamResultAnswers)."""
 from typing import List, Optional
 
 from application.interfaces.repositories import IExamResultRepository
-from domain.entities.exam_result import ExamAttempt
+from domain.entities.exam_result import AnswerRecord, ExamAttempt
 from infrastructure.db.connection import get_db
 
 _COLUMNS = (
@@ -10,6 +10,8 @@ _COLUMNS = (
     "r.BlankCount, r.ScorePercentage, r.DurationSeconds, r.SubmittedAt, u.Username, u.FullName"
 )
 _FROM = " FROM ExamResults r JOIN Users u ON u.Id = r.UserId"
+_ANSWER_COLUMNS = ("QuestionId, SelectedAnswer, IsCorrect, QuestionContent, OptionA, OptionB, OptionC, OptionD, "
+                   "CorrectAnswer, Explanation, ImageUrl")
 
 
 def _row_to_attempt(row) -> ExamAttempt:
@@ -30,7 +32,7 @@ def _row_to_attempt(row) -> ExamAttempt:
 
 
 class SqlExamResultRepository(IExamResultRepository):
-    def create(self, attempt: ExamAttempt, answers: Optional[List[tuple]] = None) -> int:
+    def create(self, attempt: ExamAttempt, answers: Optional[List[AnswerRecord]] = None) -> int:
         with get_db() as conn:
             cur = conn.cursor()
             cur.execute(
@@ -46,11 +48,14 @@ class SqlExamResultRepository(IExamResultRepository):
                 attempt.duration_seconds,
             )
             result_id = int(cur.fetchone()[0])
-            # Lượt làm và bài làm chi tiết ghi trong cùng một giao dịch.
+            # Lượt làm và bài làm chi tiết (kèm bản chụp câu hỏi) ghi trong cùng một giao dịch.
             if answers:
                 cur.executemany(
-                    "INSERT INTO ExamResultAnswers (ResultId, QuestionId, SelectedAnswer, IsCorrect) VALUES (?, ?, ?, ?)",
-                    [(result_id, qid, sel or "", 1 if ok else 0) for qid, sel, ok in answers],
+                    "INSERT INTO ExamResultAnswers (ResultId, " + _ANSWER_COLUMNS + ") "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [(result_id, a.question_id, a.selected_answer or "", 1 if a.is_correct else 0, a.content,
+                      a.option_a, a.option_b, a.option_c, a.option_d, a.correct_answer, a.explanation,
+                      a.image_url or None) for a in answers],
                 )
             return result_id
 
@@ -88,8 +93,12 @@ class SqlExamResultRepository(IExamResultRepository):
             row = cur.fetchone()
         return _row_to_attempt(row) if row else None
 
-    def get_answers(self, result_id: int) -> List[tuple]:
+    def get_answers(self, result_id: int) -> List[AnswerRecord]:
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT QuestionId, SelectedAnswer, IsCorrect FROM ExamResultAnswers WHERE ResultId = ? ORDER BY Id", result_id)
-            return [(int(r[0]), r[1] or "", bool(r[2])) for r in cur.fetchall()]
+            cur.execute("SELECT " + _ANSWER_COLUMNS + " FROM ExamResultAnswers WHERE ResultId = ? ORDER BY Id", result_id)
+            return [AnswerRecord(question_id=int(r[0]), selected_answer=r[1] or "", is_correct=bool(r[2]),
+                                 content=r[3] or "", option_a=r[4] or "", option_b=r[5] or "", option_c=r[6] or "",
+                                 option_d=r[7] or "", correct_answer=r[8] or "", explanation=r[9] or "",
+                                 image_url=r[10] or "")
+                    for r in cur.fetchall()]

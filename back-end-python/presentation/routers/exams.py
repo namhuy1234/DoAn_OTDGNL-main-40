@@ -6,14 +6,10 @@ from fastapi.responses import PlainTextResponse
 
 from application.dto.exam_info import ExamInfoDto
 from application.use_cases.exam_catalog_use_case import ExamCatalogUseCase
-from infrastructure.repositories.sql_exam_repository import SqlExamRepository
 from presentation.dependencies.auth import require_admin
+from presentation.dependencies.container import exam_catalog_use_case
 
 router = APIRouter(prefix="/exams", tags=["Exams"])
-
-
-def _use_case() -> ExamCatalogUseCase:
-    return ExamCatalogUseCase(SqlExamRepository())
 
 
 def _error(err: Exception) -> PlainTextResponse:
@@ -22,38 +18,41 @@ def _error(err: Exception) -> PlainTextResponse:
 
 
 @router.get("")
-async def get_exams():
-    return _use_case().get_all()
+async def get_exams(use_case: ExamCatalogUseCase = Depends(exam_catalog_use_case)):
+    return use_case.get_all()
 
 
 @router.get("/{exam_code}")
-async def get_exam(exam_code: str = Path(...)):
-    exam = _use_case().get_by_code(exam_code)
+async def get_exam(exam_code: str = Path(..., max_length=100), use_case: ExamCatalogUseCase = Depends(exam_catalog_use_case)):
+    exam = use_case.get_by_code(exam_code)
     if exam is None:
         return PlainTextResponse(content="Không tìm thấy bộ đề.", status_code=404)
     return exam
 
 
 @router.post("", status_code=201)
-async def create_exam(body: Optional[ExamInfoDto] = None, admin_user: dict = Depends(require_admin)):
+async def create_exam(body: Optional[ExamInfoDto] = None, admin_user: dict = Depends(require_admin),
+                      use_case: ExamCatalogUseCase = Depends(exam_catalog_use_case)):
     try:
-        return _use_case().create(body or ExamInfoDto())
+        return use_case.create(body or ExamInfoDto())
     except ValueError as err:
         return _error(err)
 
 
 @router.put("/{exam_id}")
-async def update_exam(exam_id: int = Path(...), body: Optional[ExamInfoDto] = None, admin_user: dict = Depends(require_admin)):
+async def update_exam(exam_id: int = Path(...), body: Optional[ExamInfoDto] = None, admin_user: dict = Depends(require_admin),
+                      use_case: ExamCatalogUseCase = Depends(exam_catalog_use_case)):
     try:
-        return _use_case().update(exam_id, body or ExamInfoDto())
+        return use_case.update(exam_id, body or ExamInfoDto())
     except (ValueError, LookupError) as err:
         return _error(err)
 
 
 @router.delete("/{exam_id}")
-async def delete_exam(exam_id: int = Path(...), admin_user: dict = Depends(require_admin)):
+async def delete_exam(exam_id: int = Path(...), admin_user: dict = Depends(require_admin),
+                      use_case: ExamCatalogUseCase = Depends(exam_catalog_use_case)):
     try:
-        _use_case().delete(exam_id)
+        use_case.delete(exam_id)
     except (PermissionError, LookupError) as err:
         return _error(err)
     return {"Message": "Đã xóa bộ đề."}

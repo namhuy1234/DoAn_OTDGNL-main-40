@@ -52,10 +52,11 @@ ca("BM04", "Mat khau tai khoan moi luu dang bam PBKDF2", "bam", "bam" if pw.star
 ca("BM05", "GET /users khong tra cot mat khau", "khong", "khong" if all("Password" not in u for u in J(call("GET", "/users", tok=adm))) else "co")
 
 nhom("2. NOP BAI VA LUU LICH SU (ExamResults, ExamResultAnswers)")
-r = J(call("POST", "/exam/submit", {"answers": [tl(q, i < 9) for i, q in enumerate(de)], "examCode": "SINH10-GK1-MD01", "durationSeconds": 300}, hs))
+phien = lambda: J(call("POST", "/exam/start", {"examCode": "SINH10-GK1-MD01"}, hs))["SessionId"]  # V12: mo luot thi truoc khi nop
+r = J(call("POST", "/exam/submit", {"answers": [tl(q, i < 9) for i, q in enumerate(de)], "examCode": "SINH10-GK1-MD01", "sessionId": phien()}, hs))
 ca("LS01", "Nop 12 cau (9 dung) co token: luu lich su", "True", r["Saved"])
 ca("LS02", "Diem = 9/12 = 75%", 75.0, r["ScorePercentage"])
-r2 = J(call("POST", "/exam/submit", {"answers": [tl(de[0])], "examCode": "SINH10-GK1-MD01"}, hs))
+r2 = J(call("POST", "/exam/submit", {"answers": [tl(de[0])], "examCode": "SINH10-GK1-MD01", "sessionId": phien()}, hs))
 ca("LS03", "Nop 1/12 cau: mau so van la 12, 11 cau bo trong", "12/11", f'{r2["TotalQuestions"]}/{r2["BlankCount"]}')
 ca("LS04", "Nop khong token (khach): cham diem nhung khong luu", "False", J(call("POST", "/exam/submit", {"answers": [tl(de[0])]}))["Saved"])
 ca("LS05", "De tong hop DE-01 lam theo mon Toan: mau so 4 cau", 4, J(call("POST", "/exam/submit", {"answers": [tl(toan01[0])]}))["TotalQuestions"])
@@ -81,10 +82,10 @@ ca("TK05", "Thong ke toan he thong: hoc sinh goi", 403, call("GET", "/exam/overv
 ca("TK06", "Thong ke toan he thong: admin goi", 200, call("GET", "/exam/overview", tok=adm)[0])
 
 nhom("4. CHE DO ON TAP")
-c1 = J(call("POST", "/exam/check", {"questionId": de[0]["Id"], "selectedAnswer": de[0]["CorrectAnswer"]}))
+c1 = J(call("POST", "/exam/check", {"questionId": de[0]["Id"], "selectedAnswer": de[0]["CorrectAnswer"]}, hs))
 ca("OT01", "Chon dung: IsCorrect, tra loi giai", "True", c1["IsCorrect"] and "Explanation" in c1)
-ca("OT02", "Chon sai: tra dap an dung", de[0]["CorrectAnswer"], J(call("POST", "/exam/check", tl(de[0], False)))["CorrectAnswer"])
-ca("OT03", "Cau hoi khong ton tai", 404, call("POST", "/exam/check", {"questionId": 999999, "selectedAnswer": "A"})[0])
+ca("OT02", "Chon sai: tra dap an dung", de[0]["CorrectAnswer"], J(call("POST", "/exam/check", tl(de[0], False), hs))["CorrectAnswer"])
+ca("OT03", "Cau hoi khong ton tai", 404, call("POST", "/exam/check", {"questionId": 999999, "selectedAnswer": "A"}, hs)[0])
 
 nhom("5. QUAN LY BO DE (Exams)")
 ca("BD01", "GET /exams: co bo de SINH10-GK1-MD01 12 cau", 12, next(e["QuestionCount"] for e in J(call("GET", "/exams")) if e["ExamCode"] == "SINH10-GK1-MD01"))

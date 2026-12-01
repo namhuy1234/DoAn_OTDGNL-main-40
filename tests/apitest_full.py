@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import json, time, statistics, urllib.request, urllib.error, base64
+import os, json, time, statistics, urllib.request, urllib.error, base64
 B = "http://127.0.0.1:8000/api"
 
 
@@ -72,7 +72,8 @@ for i in xid: call("DELETE", f"/questions/{i}", None, adm)
 for e in json.loads(call("GET", "/exams")[1]):
     if e["ExamCode"] == "TMP": call("DELETE", f"/exams/{e['Id']}", None, adm)  # bộ đề tạm tự tạo khi thêm câu hỏi
 t("TC31", "Đổi mật khẩu với tên đăng nhập không tồn tại", "POST", "/auth/change-password", {"Username": "khongco", "OldPassword": "a", "NewPassword": "Abc@123"}, None, 401)
-json.dump(res, open("apitest_full.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+HERE = os.path.dirname(os.path.abspath(__file__))  # ket qua luu canh tap lenh, khong rai ra thu muc dang dung
+json.dump(res, open(os.path.join(HERE, "apitest_full.result.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 for r in res: print(r["id"], r["status"], "PASS" if r["ok"] else "FAIL", r["name"])
 
 # --- do thoi gian phan hoi
@@ -88,7 +89,10 @@ perf = {
     "POST /api/auth/login": timeit(lambda: call("POST", "/auth/login", {"Username": "hocsinh", "Password": "Hoc@1234"})),
     "POST /api/exam/submit (4 câu)": timeit(lambda: call("POST", "/exam/submit", {"answers": ans})),
 }
-json.dump(perf, open("perf.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+json.dump(perf, open(os.path.join(HERE, "perf.result.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+# Don du lieu tam: xoa tai khoan tmpuser do TC03 tao (truoc day bi bo sot, xem BUG-20)
+for u in json.loads(call("GET", "/users", None, adm)[1]):
+    if u["Username"] == "tmpuser": call("DELETE", f"/users/{u['Id']}", None, adm)
 print(json.dumps(perf, ensure_ascii=False, indent=1))
 # payload cua JWT (khong in chu ky)
 p = adm.split(".")[1]; p += "=" * (-len(p) % 4)
