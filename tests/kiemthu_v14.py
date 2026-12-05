@@ -1,28 +1,17 @@
 # -*- coding: utf-8 -*-
 """Kiem thu cac loi tim duoc o dot ra soat ChatGPT/Gemini ngay 04/12 (BUG-35 den BUG-38 va cac loi nho).
 Can back-end chay o cong 8000: python tests/kiemthu_v14.py   (du lieu tam kt14_*, KT14-* duoc xoa o cuoi)"""
-import json, sys, time
+import sys, time
 import pyodbc
-from chung import CS, call
+from chung import bang_ket_qua, call, CS, J
 
 sys.stdout.reconfigure(encoding="utf8")
 TAG = str(int(time.time()))[-6:]
 MA, NHAP, TRON = f"KT14-{TAG}", f"KT14-N{TAG}", f"KT14-T{TAG}"
 KHACH = f"Kiem thu V14 {TAG}"
-kq = []
+kq, ca, nhom = bang_ket_qua(66, 10)
 
 
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    print(f"{ma:6}{ten:66}{str(mong):>10}{str(thuc):>10}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':66}{'Mong doi':>10}{'Thuc te':>10}  Ket qua")
-
-
-J = lambda r: json.loads(r[1])
 dn = lambda u, p: call("POST", "/auth/login", {"Username": u, "Password": p})
 cn = pyodbc.connect(CS, autocommit=True)
 adm = J(dn("admin", "Admin@123"))["AccessToken"]

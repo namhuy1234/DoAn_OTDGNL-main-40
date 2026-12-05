@@ -5,24 +5,13 @@ bam mat khau, tam khoa dang nhap). Can back-end chay o cong 8000: python tests/k
 Du lieu tam (tai khoan kt8_*, bo de KT8-*) duoc xoa o cuoi."""
 import json, os, struct, sys, time, urllib.request, zlib
 import pyodbc
-from chung import CS, call
+from chung import bang_ket_qua, call, CS, J
 
 sys.stdout.reconfigure(encoding="utf8")
 TAG = str(int(time.time()))[-6:]
-kq = []
+kq, ca, nhom = bang_ket_qua(64, 10)
 
 
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    print(f"{ma:6}{ten:64}{str(mong):>10}{str(thuc):>10}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':64}{'Mong doi':>10}{'Thuc te':>10}  Ket qua")
-
-
-J = lambda r: json.loads(r[1])
 tk = lambda u, p: J(call("POST", "/auth/login", {"Username": u, "Password": p}))["AccessToken"]
 adm = tk("admin", "Admin@123")
 call("POST", "/auth/register", {"Username": f"kt8_{TAG}", "Password": "Kt8@2026", "FullName": "Kiem thu V8"})

@@ -26,10 +26,7 @@
             </div>
         </div>
 
-        <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-            <p class="font-bold">Bạn không có quyền admin.</p>
-            <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-        </div>
+        <div id="deniedBox" class="hidden"></div>
 
         <div id="content" class="hidden space-y-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -79,9 +76,7 @@
     <script>
         const me = OT.user();
         let users = [];
-        if (!me) window.location.href = 'login.html';
-        else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
-        else { document.getElementById('content').classList.remove('hidden'); load(); }
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
 
         function say(text, ok) { OT.setMessage(document.getElementById('userMsg'), text, ok ? 'success' : 'error'); }
 
@@ -111,7 +106,7 @@
             document.querySelectorAll('[data-role]').forEach(sel => sel.addEventListener('change', async () => {
                 const id = Number(sel.getAttribute('data-role'));
                 try {
-                    await OT.api(`/Users/${id}/role`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Role: sel.value }) });
+                    await OT.sendJson(`/Users/${id}/role`, 'PUT', { Role: sel.value });
                     say(`Đã đổi vai trò tài khoản ID ${id} thành ${sel.value}.`, true);
                     await load();
                 } catch (err) { say(err.message); await load(); }

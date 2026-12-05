@@ -64,4 +64,4 @@ CSDL mới, `.venv` trống, back-end chạy bằng `run-server.bat`), sau khi c
 `chung.py` chứa phần dùng chung (địa chỉ API, chuỗi kết nối, hàm gọi API), không chạy trực tiếp.
 `kiemthu_hoptrang.py` tự khởi động back-end riêng ở cổng 8000: tắt back-end đang chạy trước khi chạy tệp này.
 Các bộ kiểm thử tự xóa dữ liệu tạm do mình tạo (tài khoản, câu hỏi, bộ đề, lượt thi, kết quả).
-Các tệp `*.result.json` là kết quả lưu từ các lần đo.
+`apitest_full.py` và `apitest_extra.py` ghi thêm tệp `*.result.json` khi chạy (không đưa lên GitHub).

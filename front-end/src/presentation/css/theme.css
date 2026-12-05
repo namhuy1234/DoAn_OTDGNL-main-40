@@ -5,12 +5,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 /* Tiêu đề hai màu */
 .title-accent { color: #f26725; }
 .title-blue { color: #0958d9; }
-.underline-accent {
-    background-image: linear-gradient(120deg, #ffcbaa 0%, #ffcbaa 100%);
-    background-repeat: no-repeat;
-    background-size: 100% .4em;
-    background-position: 0 88%;
-}
 
 /* Nền lượn sóng */
 .bg-wave { position: relative; background: #eef6ff; }
@@ -22,7 +16,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
 /* Thẻ nội dung */
 .card { background: #fff; border: 1px solid #dceaff; border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.card-hover:hover { transform: translateY(-4px); border-color: #8cbcfb; box-shadow: 0 14px 30px rgba(22, 104, 220, .13); }
 
 /* Ô môn học viết tắt */
 .subject-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 3rem; height: 3rem; padding: 0 .5rem; border-radius: .9rem; font-weight: 800; font-size: .8rem; letter-spacing: .02em; background: #fff; color: #0f53b3; }
@@ -49,7 +42,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal-ready { opacity: 1; transform: none; transition: none; }
-    .card-hover:hover { transform: none; }
 }
 
 /* Thanh lọc môn cuộn ngang trên điện thoại */
@@ -76,8 +68,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .set-chip { position: absolute; left: .75rem; top: .75rem; z-index: 2; padding: .2rem .65rem; border-radius: 999px; background: rgba(255, 255, 255, .95); font-weight: 800; font-size: .75rem; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(15, 23, 42, .15); }
 
 /* Phần đầu trang chủ và thẻ khóa ôn */
-.hero-bg { background: radial-gradient(1200px 400px at 85% -10%, #dceaff 0%, transparent 60%), linear-gradient(180deg, #f5f9ff 0%, #fff 100%); }
-.float-card { position: absolute; z-index: 2; display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: 1rem; background: #fff; border: 1px solid #dceaff; box-shadow: 0 12px 28px rgba(15, 23, 42, .12); }
 .course-card { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 2px solid #bcd7fd; border-radius: 1.5rem; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .course-card:hover { transform: translateY(-4px); border-color: #5a9ef2; box-shadow: 0 14px 30px rgba(22, 104, 220, .12); }
 .course-card .set-img { border-radius: 0; height: 9.5rem; }
@@ -89,7 +79,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
 /* Thẻ nền nhạt có biểu tượng tròn */
 .card-soft { background: #eef6ff; border: 2px solid #bcd7fd; border-radius: 1.5rem; padding: 2rem; }
-.icon-circle { width: 6rem; height: 6rem; border-radius: 50%; background: #fff; color: #1668dc; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
 
 /* Nền bảng thành tích: chấm trang trí nhẹ */
 .confetti-bg { background-color: #f5f9ff; background-image: radial-gradient(#bcd7fd 2px, transparent 2px), radial-gradient(#bfdbfe 2px, transparent 2px); background-size: 46px 46px, 70px 70px; background-position: 0 0, 18px 30px; }

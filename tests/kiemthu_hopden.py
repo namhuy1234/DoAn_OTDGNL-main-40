@@ -3,23 +3,12 @@
 phan vung tuong duong, gia tri bien, bang quyet dinh, doan loi.
 Cong cu: Python (urllib) goi truc tiep API; pyodbc don du lieu tam.
 Chay khi back-end dang chay o cong 8000: python tests/kiemthu_hopden.py"""
-import json, os, time, uuid
+import json, uuid
 import pyodbc
-from chung import CS, call
+from chung import bang_ket_qua, call, CS
 
 TAG = uuid.uuid4().hex[:6]
-kq = []
-
-
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    time.sleep(float(os.getenv("KT_CHAM", "0")))
-    print(f"{ma:6}{ten:60}{str(mong):>10}{str(thuc):>9}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':60}{'Mong doi':>10}{'Thuc te':>9}  Ket qua")
+kq, ca, nhom = bang_ket_qua(60, 10, 9)
 
 
 def dk(u, pw):

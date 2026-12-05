@@ -21,10 +21,7 @@
             <img class="bg" src="../assets/img/sv-hanh-lang-truong.jpg" alt="">
             <div class="inner"><div><span class="eyebrow">Trang quản trị</span><h1>Tư vấn và thi thử</h1><p class="lead">Danh sách đăng ký nhận tư vấn và các lượt thi thử không cần tài khoản. Đây là thông tin cá nhân: chỉ dùng để liên hệ tư vấn, xóa khi không còn cần.</p></div></div>
         </div>
-        <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-            <p class="font-bold">Bạn không có quyền admin.</p>
-            <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-        </div>
+        <div id="deniedBox" class="hidden"></div>
         <div id="content" class="hidden">
             <p id="pageMsg" class="text-sm font-medium min-h-[20px] mb-2"></p>
             <section class="card p-5 mb-6"><h2 class="font-semibold mb-3">Đăng ký nhận tư vấn <span id="contactCount" class="font-normal text-slate-500"></span></h2><div class="table-wrap"><table class="w-full text-sm"><thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">Thời gian</th><th class="pr-3">Họ tên</th><th class="pr-3">Điện thoại</th><th class="pr-3">Kỳ thi</th><th class="pr-3">Nội dung</th><th></th></tr></thead><tbody id="contactBody"></tbody></table></div></section>
@@ -36,7 +33,6 @@
     <script>
         const esc = OT.esc;
         const say = (text, type) => OT.setMessage(document.getElementById('pageMsg'), text, type);
-        const send = (path, method, body) => OT.api(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
         const empty = n => `<tr><td colspan="${n}" class="py-4 text-center text-slate-500">Chưa có dữ liệu.</td></tr>`;
         async function load() {
             try {
@@ -54,17 +50,15 @@
                     <tr class="border-b border-slate-100"><td class="py-2 pr-3 whitespace-nowrap">${esc(OT.fmtTime(t.StartedAt))}</td><td class="pr-3">${esc(t.FullName)}</td><td class="pr-3">${esc(t.Phone || '–')}</td><td class="pr-3">${esc(t.ExamCode)}</td>
                     <td>${t.SubmittedAt ? `${OT.num(t.EarnedPoints)}/${OT.num(t.MaxPoints)} điểm (${OT.num(t.ScorePercentage)}%)` : 'Chưa nộp'}</td></tr>`).join('') || empty(5);
                 document.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', async () => {
-                    try { await send('/contact/' + b.dataset.done, 'PUT', { handled: b.dataset.val === 'true' }); load(); } catch (err) { say(err.message, 'error'); }
+                    try { await OT.sendJson('/contact/' + b.dataset.done, 'PUT', { handled: b.dataset.val === 'true' }); load(); } catch (err) { say(err.message, 'error'); }
                 }));
                 document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
                     if (!confirm('Xóa đăng ký tư vấn này?')) return;
-                    try { await send('/contact/' + b.dataset.del, 'DELETE'); load(); } catch (err) { say(err.message, 'error'); }
+                    try { await OT.sendJson('/contact/' + b.dataset.del, 'DELETE'); load(); } catch (err) { say(err.message, 'error'); }
                 }));
             } catch (err) { say(err.message, 'error'); }
         }
-        if (!OT.user()) window.location.href = 'login.html';
-        else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
-        else { document.getElementById('content').classList.remove('hidden'); load(); }
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
     </script>
 </body>
 </html>

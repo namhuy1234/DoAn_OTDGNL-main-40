@@ -21,10 +21,7 @@
             <img class="bg" src="../assets/img/sv-trao-doi-lop-hoc.jpg" alt="">
             <div class="inner"><div><span class="eyebrow">Trang quản trị</span><h1>Chấm tự luận</h1><p class="lead">Xem bài tự luận học sinh đã nộp, đối chiếu điểm AI gợi ý và cho điểm chính thức. Điểm của giáo viên thay thế điểm AI.</p></div></div>
         </div>
-        <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-            <p class="font-bold">Bạn không có quyền admin.</p>
-            <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-        </div>
+        <div id="deniedBox" class="hidden"></div>
         <div id="content" class="hidden">
             <p id="pageMsg" class="text-sm font-medium min-h-[20px] mb-2"></p>
             <label class="inline-flex items-center gap-2 text-sm font-semibold mb-3"><input id="onlyPending" type="checkbox" checked class="accent-brand-600"> Chỉ hiện bài giáo viên chưa chấm</label>
@@ -36,7 +33,6 @@
     <script>
         const esc = OT.esc;
         const say = (text, type) => OT.setMessage(document.getElementById('pageMsg'), text, type);
-        const send = (path, method, body) => OT.api(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
         async function load() {
             const box = document.getElementById('list');
             box.innerHTML = '<p class="text-sm text-slate-500">Đang tải...</p>';
@@ -62,7 +58,7 @@
                 box.querySelectorAll('form').forEach(f => f.addEventListener('submit', async ev => {
                     ev.preventDefault();
                     try {
-                        await send('/Exam/essays/' + f.dataset.id, 'PUT', { points: Number(f.points.value), feedback: f.feedback.value.trim() });
+                        await OT.sendJson('/Exam/essays/' + f.dataset.id, 'PUT', { points: Number(f.points.value), feedback: f.feedback.value.trim() });
                         say('Đã lưu điểm.', 'success');
                         load();
                     } catch (err) { say(err.message, 'error'); alert(err.message); }
@@ -70,9 +66,7 @@
             } catch (err) { box.innerHTML = `<p class="text-sm text-red-600">${esc(err.message)}</p>`; }
         }
         document.getElementById('onlyPending').addEventListener('change', load);
-        if (!OT.user()) window.location.href = 'login.html';
-        else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
-        else { document.getElementById('content').classList.remove('hidden'); load(); }
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
     </script>
 </body>
 </html>

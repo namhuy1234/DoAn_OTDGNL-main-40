@@ -90,6 +90,23 @@
         return contentType && contentType.includes('application/json') ? response.json() : response.text();
     };
 
+    // Gửi dữ liệu dạng JSON kèm token (POST, PUT, DELETE).
+    OT.sendJson = function (path, method, body) {
+        return OT.api(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    };
+
+    // Cửa vào chung của các trang quản trị: chưa đăng nhập thì sang trang đăng nhập, không phải admin thì báo từ chối
+    // trong ô #deniedBox, đúng quyền thì chạy onAllowed. Quyền thật vẫn do máy chủ kiểm tra ở từng API.
+    OT.requireAdmin = function (onAllowed) {
+        if (!OT.user()) { window.location.href = 'login.html'; return; }
+        if (OT.isAdmin()) { onAllowed(); return; }
+        const box = document.getElementById('deniedBox');
+        box.className = 'bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center';
+        box.innerHTML = `<p class="font-bold">Bạn không có quyền admin.</p>
+            <p class="text-sm mt-1">Vui lòng đăng nhập bằng tài khoản admin.</p>
+            <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>`;
+    };
+
     // Hiện thông báo trong một ô: đổi nội dung và màu chữ theo loại ('success', 'error', còn lại là đang xử lý),
     // giữ nguyên các lớp trình bày (canh lề, cỡ chữ) đã đặt sẵn trong HTML.
     const MESSAGE_COLORS = { success: 'text-emerald-600', error: 'text-red-600', info: 'text-brand-600' };

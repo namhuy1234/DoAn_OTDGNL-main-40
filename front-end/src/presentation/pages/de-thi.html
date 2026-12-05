@@ -26,10 +26,7 @@
             </div>
         </div>
 
-        <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-            <p class="font-bold">Bạn không có quyền admin.</p>
-            <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-        </div>
+        <div id="deniedBox" class="hidden"></div>
 
         <div id="content" class="hidden grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
             <form id="examForm" class="card p-5 space-y-3">
@@ -73,9 +70,7 @@
     <script>
         let exams = [];
         let editing = null;
-        if (!OT.user()) window.location.href = 'login.html';
-        else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
-        else { document.getElementById('content').classList.remove('hidden'); load(); }
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
 
         document.getElementById('fSubject').innerHTML = OT.SUBJECTS.map(s => `<option>${OT.esc(s[0])}</option>`).join('') + '<option>Tổng hợp</option><option>Khác</option>';
         document.getElementById('fType').innerHTML = ['CD', 'HSA', 'VACT', 'TSA', 'SPT'].map(k => `<option value="${k}">${OT.EXAMS[k].menu}</option>`).join('');
@@ -147,7 +142,7 @@
                 IsTrial: document.getElementById('fTrial').checked
             };
             try {
-                await OT.api(editing ? '/Exams/' + editing : '/Exams', { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                await OT.sendJson(editing ? '/Exams/' + editing : '/Exams', editing ? 'PUT' : 'POST', body);
                 say(editing ? 'Đã lưu bộ đề ' + body.ExamCode : 'Đã thêm bộ đề ' + body.ExamCode + '. Hãy thêm câu hỏi với mã đề này ở trang Câu hỏi.', true);
                 resetForm();
                 await load();

@@ -5,25 +5,14 @@ Phan AI dung may khach gia lap, KHONG goi dich vu that (khong ton phi).
 Can back-end chay o cong 8000: python tests/kiemthu_v13.py   (du lieu tam kt13_*, KT13-* duoc xoa o cuoi)"""
 import json, sys, time
 import pyodbc
-from chung import CS, call
+from chung import bang_ket_qua, call, CS, J
 
 sys.stdout.reconfigure(encoding="utf8")
 TAG = str(int(time.time()))[-6:]
 MA = f"KT13-{TAG}"
-kq = []
+kq, ca, nhom = bang_ket_qua(62, 12)
 
 
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    print(f"{ma:6}{ten:62}{str(mong):>12}{str(thuc):>12}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':62}{'Mong doi':>12}{'Thuc te':>12}  Ket qua")
-
-
-J = lambda r: json.loads(r[1])
 tk = lambda u, p: J(call("POST", "/auth/login", {"Username": u, "Password": p}))["AccessToken"]
 cn = pyodbc.connect(CS, autocommit=True)
 adm = tk("admin", "Admin@123")

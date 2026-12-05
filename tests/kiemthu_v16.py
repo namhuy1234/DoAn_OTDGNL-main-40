@@ -3,27 +3,16 @@
 Can back-end chay o cong 8000: python tests/kiemthu_v16.py   (du lieu tam kt16_*, KT16-* duoc xoa o cuoi)"""
 import json, os, shutil, struct, subprocess, sys, tempfile, time, urllib.error, urllib.request, zlib
 import pyodbc
-from chung import CS, call
+from chung import bang_ket_qua, call, CS, J
 
 sys.stdout.reconfigure(encoding="utf8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 BE = os.path.join(HERE, "..", "back-end-python")
 TAG = str(int(time.time()))[-6:]
 MA, MA2, MA3 = f"KT16-{TAG}", f"KT16-T{TAG}", f"KT16-D{TAG}"
-kq = []
+kq, ca, nhom = bang_ket_qua(66, 12)
 
 
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    print(f"{ma:6}{ten:66}{str(mong):>12}{str(thuc):>12}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':66}{'Mong doi':>12}{'Thuc te':>12}  Ket qua")
-
-
-J = lambda r: json.loads(r[1])
 dn = lambda u, p: call("POST", "/auth/login", {"Username": u, "Password": p})
 cn = pyodbc.connect(CS, autocommit=True)
 adm = J(dn("admin", "Admin@123"))["AccessToken"]

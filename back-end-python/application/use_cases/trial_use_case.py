@@ -1,5 +1,4 @@
 """Application use case cho thi thử không cần tài khoản (chỉ với bộ đề được đánh dấu IsTrial)."""
-import re
 import secrets
 from datetime import timedelta
 from typing import List

@@ -45,11 +45,7 @@
                 <a href="nguoi-dung.html" class="stat-card hover:border-brand-300 transition"><span class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="min-w-0"><div id="stAttempts" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">lượt làm bài · điểm TB <span id="stAvg">–</span></div></div></a>
             </div>
 
-            <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-                <p class="font-bold">Bạn không có quyền admin.</p>
-                <p class="text-sm mt-1">Vui lòng đăng nhập bằng tài khoản admin.</p>
-                <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-            </div>
+            <div id="deniedBox" class="hidden"></div>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 items-start">
             <div id="adminBox" class="hidden card p-6">
@@ -235,18 +231,14 @@
     <div id="siteFooter"></div>
     <script src="../js/layout.js"></script>
     <script>
-        if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
-        if ((user.Role || '').toLowerCase() !== 'admin') {
-            document.getElementById('deniedBox').classList.remove('hidden');
-        } else {
+        OT.requireAdmin(() => {
             document.getElementById('adminStats').classList.remove('hidden');
             document.getElementById('openImportBtn').classList.remove('hidden');
             document.getElementById('adminBox').classList.remove('hidden');
             document.getElementById('questionListBox').classList.remove('hidden');
             // Chạy sau khi script load xong để các hàm bên dưới đã được khai báo.
             document.addEventListener('DOMContentLoaded', () => { loadQuestions(); loadOverview(); checkCloudinary(); });
-        }
+        });
 
         const msg = document.getElementById('message');
         // Ẩn hiện các ô theo dạng câu.

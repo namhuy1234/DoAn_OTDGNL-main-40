@@ -6,11 +6,11 @@ khi doi mat khau, cap mat khau tam, anh tai len va CORS, rang buoc trong CSDL.
 Can back-end chay o cong 8000: python tests/kiemthu_v12.py   (du lieu tam kt12_*, KT12-* duoc xoa o cuoi)"""
 import json, sys, time, urllib.error, urllib.request
 import pyodbc
-from chung import B, CS
+from chung import B, bang_ket_qua, CS, J
 
 sys.stdout.reconfigure(encoding="utf8")
 TAG = str(int(time.time()))[-6:]
-kq = []
+kq, ca, nhom = bang_ket_qua(66, 10)
 
 
 def call(m, path, body=None, tok=None, raw=None, ctype="application/json", headers=None):
@@ -24,17 +24,6 @@ def call(m, path, body=None, tok=None, raw=None, ctype="application/json", heade
     except urllib.error.HTTPError as e: return e.code, e.read().decode(), dict(e.headers)
 
 
-def ca(ma, ten, mong, thuc):
-    ok = str(mong) == str(thuc)
-    kq.append((ma[:2], ok))
-    print(f"{ma:6}{ten:66}{str(mong):>10}{str(thuc):>10}  {'DAT' if ok else 'KHONG DAT'}")
-
-
-def nhom(t):
-    print(); print(t); print(f"{'Ma':6}{'Dau vao':66}{'Mong doi':>10}{'Thuc te':>10}  Ket qua")
-
-
-J = lambda r: json.loads(r[1])
 tk = lambda u, p: J(call("POST", "/auth/login", {"Username": u, "Password": p}))["AccessToken"]
 cn = pyodbc.connect(CS, autocommit=True)
 adm = tk("admin", "Admin@123")

@@ -24,18 +24,26 @@ def _row_to_session(row) -> ExamSession:
     )
 
 
+def _insert(cur, user_id: int, exam_code: str, seconds: int) -> int:
+    cur.execute(
+        "INSERT INTO ExamSessions (UserId, ExamCode, StartedAt, DeadlineAt) OUTPUT INSERTED.Id "
+        "VALUES (?, ?, SYSDATETIME(), DATEADD(SECOND, ?, SYSDATETIME()))",
+        int(user_id), exam_code, int(seconds),
+    )
+    return int(cur.fetchone()[0])
+
+
+def _select(cur, session_id: int) -> Optional[ExamSession]:
+    cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", int(session_id))
+    row = cur.fetchone()
+    return _row_to_session(row) if row else None
+
+
 class SqlExamSessionRepository(IExamSessionRepository):
     def create(self, user_id: int, exam_code: str, seconds: int) -> ExamSession:
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute(
-                "INSERT INTO ExamSessions (UserId, ExamCode, StartedAt, DeadlineAt) OUTPUT INSERTED.Id "
-                "VALUES (?, ?, SYSDATETIME(), DATEADD(SECOND, ?, SYSDATETIME()))",
-                int(user_id), exam_code, int(seconds),
-            )
-            session_id = int(cur.fetchone()[0])
-            cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", session_id)
-            return _row_to_session(cur.fetchone())
+            return _select(cur, _insert(cur, user_id, exam_code, seconds))
 
     def open(self, user_id: int, exam_code: str, seconds: int, grace_seconds: int) -> ExamSession:
         # Tìm và tạo trong cùng một giao dịch, khóa khoảng khóa (UPDLOCK, HOLDLOCK) để hai yêu cầu đến cùng lúc
@@ -49,24 +57,12 @@ class SqlExamSessionRepository(IExamSessionRepository):
                 int(user_id), exam_code, int(grace_seconds),
             )
             row = cur.fetchone()
-            if row:
-                session_id = int(row[0])
-            else:
-                cur.execute(
-                    "INSERT INTO ExamSessions (UserId, ExamCode, StartedAt, DeadlineAt) OUTPUT INSERTED.Id "
-                    "VALUES (?, ?, SYSDATETIME(), DATEADD(SECOND, ?, SYSDATETIME()))",
-                    int(user_id), exam_code, int(seconds),
-                )
-                session_id = int(cur.fetchone()[0])
-            cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", session_id)
-            return _row_to_session(cur.fetchone())
+            session_id = int(row[0]) if row else _insert(cur, user_id, exam_code, seconds)
+            return _select(cur, session_id)
 
     def get_by_id(self, session_id: int) -> Optional[ExamSession]:
         with get_db() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", int(session_id))
-            row = cur.fetchone()
-        return _row_to_session(row) if row else None
+            return _select(conn.cursor(), session_id)
 
     def claim(self, session_id: int, user_id: int, grace_seconds: int) -> Optional[ExamSession]:
         # Một câu UPDATE có điều kiện: hai lần nộp cùng lúc thì chỉ một lần nhận được lượt thi.
@@ -80,8 +76,7 @@ class SqlExamSessionRepository(IExamSessionRepository):
             )
             if cur.rowcount != 1:
                 return None
-            cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", int(session_id))
-            return _row_to_session(cur.fetchone())
+            return _select(cur, session_id)
 
     def has_active(self, user_id: int, exam_code: str, grace_seconds: int) -> bool:
         with get_db() as conn:
