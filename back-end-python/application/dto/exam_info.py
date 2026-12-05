@@ -14,6 +14,9 @@ class ExamInfoDto(BaseModel):
     SubjectCategory: Annotated[Optional[str], Field(validation_alias=aliases("SubjectCategory"))] = None
     DurationMinutes: Annotated[Optional[int], Field(validation_alias=aliases("DurationMinutes"))] = 15
     Description: Annotated[Optional[str], Field(validation_alias=aliases("Description"))] = None
+    # Để trống khi cập nhật thì giữ giá trị đang có.
+    ExamType: Annotated[Optional[str], Field(validation_alias=aliases("ExamType"))] = None
+    IsTrial: Annotated[Optional[bool], Field(validation_alias=aliases("IsTrial"))] = None
 
 
 class CheckAnswerDto(BaseModel):
@@ -21,4 +24,5 @@ class CheckAnswerDto(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     QuestionId: Annotated[int, Field(validation_alias=aliases("QuestionId"))]
-    SelectedAnswer: Annotated[Optional[str], Field(validation_alias=aliases("SelectedAnswer"))] = None
+    SelectedAnswer: Annotated[Optional[str], Field(validation_alias=aliases("SelectedAnswer"), max_length=50)] = None
+    TextAnswer: Annotated[Optional[str], Field(validation_alias=aliases("TextAnswer"), max_length=5000)] = None

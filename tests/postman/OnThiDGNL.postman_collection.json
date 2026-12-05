@@ -156,7 +156,7 @@
       "exec": [
        "pm.test('Ma trang thai 200', () => pm.response.to.have.status(200));",
        "const ds = pm.response.json();",
-       "pm.test('Admin nhan duoc dap an', () => pm.expect(ds.every(q => ['A','B','C','D'].includes(q.CorrectAnswer))).to.be.true);",
+       "pm.test('Admin nhan duoc dap an', () => pm.expect(ds.every(q => q.QuestionType !== 'TN' || ['A','B','C','D'].includes(q.CorrectAnswer))).to.be.true);",
        "pm.collectionVariables.set('cau1', ds[0].Id); pm.collectionVariables.set('dapan1', ds[0].CorrectAnswer);"
       ]
      }
@@ -314,6 +314,10 @@
      {
       "key": "Content-Type",
       "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
      }
     ],
     "body": {
@@ -342,6 +346,10 @@
      {
       "key": "Content-Type",
       "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
      }
     ],
     "body": {

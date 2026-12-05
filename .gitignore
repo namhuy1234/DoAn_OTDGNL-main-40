@@ -72,3 +72,6 @@ node_modules/
 
 # --- Tep tam cua nhom ---
 _to_delete/
+
+# --- Anh cau hoi luu tren may chu (du lieu, khong dua len GitHub) ---
+back-end-python/uploads/

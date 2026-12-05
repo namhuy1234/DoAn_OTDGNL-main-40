@@ -1,7 +1,8 @@
 """Presentation: JWT auth dependencies.
 
 Token chỉ chứng minh người gửi đã đăng nhập; vai trò thật luôn đọc lại từ bảng Users. Vì vậy tài khoản bị hạ
-quyền thì token cũ mất quyền Admin ngay, tài khoản bị xóa thì token cũ bị từ chối ngay (không chờ token hết hạn).
+quyền thì token cũ mất quyền Admin ngay; tài khoản bị xóa, đổi mật khẩu hay được cấp mật khẩu tạm thì token cũ
+bị từ chối ngay (không chờ token hết hạn).
 """
 from typing import Optional
 
@@ -22,8 +23,8 @@ def _resolve(token: str) -> Optional[dict]:
         user = container.user_repository().get_by_id(int(payload["user_id"]))
     except (TypeError, ValueError):
         return None
-    if user is None:
-        return None
+    if user is None or not container.token_service().matches_password(payload, user.password):
+        return None  # tài khoản đã xóa, hoặc mật khẩu đã đổi sau khi cấp token
     # Ghi đè bằng dữ liệu hiện tại trong CSDL.
     return dict(payload, sub=user.username, role=user.role, user_id=user.id)
 

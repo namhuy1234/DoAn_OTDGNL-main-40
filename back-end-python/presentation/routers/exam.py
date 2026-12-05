@@ -6,8 +6,9 @@ from fastapi.responses import PlainTextResponse
 
 from application.dto.exam import ExamSubmissionDto, StartExamDto
 from application.dto.exam_info import CheckAnswerDto
-from application.use_cases.exam_use_case import ExamSessionConflict, ExamUseCase
-from presentation.dependencies.auth import get_current_user, get_optional_user, is_admin, require_admin
+from application.dto.trial import EssayGradeDto
+from application.use_cases.exam_use_case import ExamSessionConflict, ExamUseCase, result_to_dict
+from presentation.dependencies.auth import get_current_user, is_admin, require_admin
 from presentation.dependencies.container import exam_use_case
 
 router = APIRouter(prefix="/exam", tags=["Exam"])
@@ -29,28 +30,17 @@ async def start_exam(body: Optional[StartExamDto] = None, user: dict = Depends(g
 
 
 @router.post("/submit")
-async def submit_exam(submission: Optional[ExamSubmissionDto] = None, user: Optional[dict] = Depends(get_optional_user),
+async def submit_exam(submission: Optional[ExamSubmissionDto] = None, user: dict = Depends(get_current_user),
                       use_case: ExamUseCase = Depends(exam_use_case)):
     if submission is None or not submission.Answers:
         return PlainTextResponse(content="Bài làm không có dữ liệu trả lời.", status_code=400)
     try:
-        # Có token và mã lượt thi còn hạn thì lưu lượt làm; khách hoặc không có lượt thi chỉ được chấm điểm.
-        result = use_case.submit(submission, user.get("user_id") if user else None)
+        # Phải đăng nhập mới nộp bài; có mã lượt thi còn hạn thì lưu lượt làm. Thi thử không tài khoản dùng /trial
+        # và chỉ với đề được admin mở.
+        result = use_case.submit(submission, int(user["user_id"]))
     except (ValueError, LookupError, ExamSessionConflict) as err:
         return _error(err)
-    return {
-        "TotalQuestions": result.total_questions,
-        "CorrectCount": result.correct_count,
-        "BlankCount": result.blank_count,
-        "ScorePercentage": result.score_percentage,
-        "ExamCode": result.exam_code,
-        "SubjectCategory": result.subject_category,
-        "ResultId": result.result_id,
-        "Saved": result.result_id is not None,
-        "DurationSeconds": result.duration_seconds,
-        "Note": result.note,
-        "Details": result.details,
-    }
+    return result_to_dict(result)
 
 
 @router.get("/history")
@@ -85,7 +75,7 @@ async def check_answer(body: Optional[CheckAnswerDto] = None, user: dict = Depen
     if body is None:
         return PlainTextResponse(content="Thiếu dữ liệu câu trả lời.", status_code=400)
     try:
-        return use_case.check_answer(body.QuestionId, body.SelectedAnswer, int(user["user_id"]))
+        return use_case.check_answer(body.QuestionId, body.SelectedAnswer, int(user["user_id"]), body.TextAnswer)
     except (ValueError, LookupError, ExamSessionConflict) as err:
         return _error(err)
 
@@ -97,4 +87,20 @@ async def review_attempt(result_id: int = Path(...), user: dict = Depends(get_cu
     try:
         return use_case.review(result_id, int(user["user_id"]), is_admin(user))
     except LookupError as err:
+        return _error(err)
+
+
+@router.get("/essays")
+async def essays(pending: bool = Query(True), admin_user: dict = Depends(require_admin),
+                 use_case: ExamUseCase = Depends(exam_use_case)):
+    """Danh sách bài tự luận cần giáo viên (admin) chấm."""
+    return use_case.essays(pending)
+
+
+@router.put("/essays/{answer_id}")
+async def grade_essay(answer_id: int = Path(...), body: Optional[EssayGradeDto] = None,
+                      admin_user: dict = Depends(require_admin), use_case: ExamUseCase = Depends(exam_use_case)):
+    try:
+        return use_case.grade_essay(answer_id, body.Points if body else None, body.Feedback if body else None)
+    except (ValueError, LookupError) as err:
         return _error(err)

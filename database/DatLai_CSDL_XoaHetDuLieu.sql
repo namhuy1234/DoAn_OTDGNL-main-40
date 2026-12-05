@@ -12,6 +12,8 @@ BEGIN
 END
 GO
 -- Xóa theo thứ tự khóa ngoại: bảng con trước, bảng cha sau.
+IF OBJECT_ID(N'dbo.GuestTrials', N'U') IS NOT NULL DROP TABLE dbo.GuestTrials;
+IF OBJECT_ID(N'dbo.ContactRequests', N'U') IS NOT NULL DROP TABLE dbo.ContactRequests;
 IF OBJECT_ID(N'dbo.ExamResultAnswers', N'U') IS NOT NULL DROP TABLE dbo.ExamResultAnswers;
 IF OBJECT_ID(N'dbo.ExamSessions', N'U') IS NOT NULL DROP TABLE dbo.ExamSessions;
 IF OBJECT_ID(N'dbo.ExamResults', N'U') IS NOT NULL DROP TABLE dbo.ExamResults;

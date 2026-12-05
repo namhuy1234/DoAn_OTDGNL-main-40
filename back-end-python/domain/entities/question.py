@@ -15,3 +15,8 @@ class Question:
     explanation: str = ""
     exam_code: str = ""
     image_url: str = ""
+    # TN trắc nghiệm, DS đúng/sai 4 ý, NG trả lời ngắn, TL tự luận.
+    question_type: str = "TN"
+    points: float = 1.0
+    # Ý chấm tự luận, mỗi dòng: điểm|ý cần có|từ khóa;từ khóa
+    key_points: str = ""

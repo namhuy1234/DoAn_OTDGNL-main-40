@@ -10,3 +10,4 @@ PyJWT>=2.8
 python-dotenv>=1.0
 python-multipart>=0.0.9
 cloudinary>=1.40
+pillow>=10.0

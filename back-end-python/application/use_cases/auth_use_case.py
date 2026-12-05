@@ -42,7 +42,8 @@ class AuthUseCase:
             return None
         # Tài khoản cũ còn lưu mật khẩu thô: băm lại ngay khi đăng nhập đúng.
         if not self._hasher.is_hashed(user.password):
-            self._user_repo.update_password(user.username, self._hasher.hash(password))
+            user.password = self._hasher.hash(password)
+            self._user_repo.update_password(user.username, user.password)
         return user
 
     def register(self, dto: RegisterDto) -> RegisterResult:
@@ -71,7 +72,7 @@ class AuthUseCase:
         if not dto.Username or not dto.Password:
             return LoginResult(400, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.")
 
-        user = self._check_credentials(dto.Username, dto.Password)
+        user = self._check_credentials(dto.Username.strip(), dto.Password)
         if user is None:
             return LoginResult(401, "Tài khoản hoặc mật khẩu không chính xác.")
 
@@ -94,7 +95,7 @@ class AuthUseCase:
         if not dto.Username or not dto.OldPassword or not dto.NewPassword:
             return RegisterResult(400, "Vui lòng nhập đầy đủ thông tin đổi mật khẩu.")
 
-        user = self._check_credentials(dto.Username, dto.OldPassword)
+        user = self._check_credentials(dto.Username.strip(), dto.OldPassword)
         if user is None:
             return RegisterResult(401, "Tài khoản hoặc mật khẩu cũ không chính xác.")
 

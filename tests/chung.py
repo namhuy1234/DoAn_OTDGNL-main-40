@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """Phần dùng chung của các bộ kiểm thử: địa chỉ API, chuỗi kết nối CSDL và hàm gọi API."""
 import json
+import os
 import urllib.error
 import urllib.request
 
 B = "http://127.0.0.1:8000/api"
-CS = r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;"
+# May khac ten SQL Server hoac dung ODBC Driver 18: dat bien moi truong DB_CONNECTION_STRING (cung chuoi trong .env).
+CS = os.getenv("DB_CONNECTION_STRING") or r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;"
 
 
 def call(m, path, body=None, tok=None, raw=None, ctype="application/json"):

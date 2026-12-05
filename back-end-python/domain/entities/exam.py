@@ -10,5 +10,9 @@ class Exam:
     subject_category: str = ""
     duration_minutes: int = 15
     description: str = ""
+    # CD chuyên đề, SPT, HSA, VACT, TSA.
+    exam_type: str = "CD"
+    # Cho phép thi thử không cần đăng nhập.
+    is_trial: bool = False
     # Chỉ có khi đọc danh sách (đếm từ bảng Questions).
     question_count: int = 0

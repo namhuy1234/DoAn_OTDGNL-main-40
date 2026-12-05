@@ -8,10 +8,10 @@
     <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231668dc'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
 <body data-page="lich-su" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
     <div id="siteHeader"></div>
@@ -19,7 +19,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <nav class="text-sm text-slate-500 mb-6" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Lịch sử &amp; thống kê</span></nav>
         <div class="page-hero">
-            <img class="bg" src="../assets/img/sinh-vien-ghi-bai.jpg" alt="">
+            <img class="bg" src="../assets/img/sv-doc-so-tay.jpg" alt="">
             <div class="inner">
                 <div><span class="eyebrow">Theo dõi tiến bộ</span><h1>Lịch sử làm bài &amp; thống kê học tập</h1><p id="subTitle" class="lead">Mỗi lần nộp bài được lưu vào cơ sở dữ liệu để bạn theo dõi tiến độ ôn tập.</p></div>
                 <a href="kho-de-thi.html" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-brand-700 hover:bg-brand-50 transition">Làm đề tiếp →</a>
@@ -128,15 +128,15 @@
 
         function renderCharts(stats) {
             if (!window.Chart) return;
-            Chart.defaults.font.family = 'Poppins, sans-serif';
+            Chart.defaults.font.family = 'Open Sans, sans-serif';
             new Chart(document.getElementById('chartSubject'), {
                 type: 'bar',
-                data: { labels: stats.BySubject.map(s => s.Subject), datasets: [{ label: 'Điểm TB (%)', data: stats.BySubject.map(s => s.AverageScore), backgroundColor: '#dc2626', borderRadius: 6, maxBarThickness: 42 }] },
+                data: { labels: stats.BySubject.map(s => s.Subject), datasets: [{ label: 'Điểm TB (%)', data: stats.BySubject.map(s => s.AverageScore), backgroundColor: '#1668dc', borderRadius: 6, maxBarThickness: 42 }] },
                 options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } } }
             });
             new Chart(document.getElementById('chartRecent'), {
                 type: 'line',
-                data: { labels: stats.Recent.map((r, i) => i + 1), datasets: [{ label: 'Điểm (%)', data: stats.Recent.map(r => r.ScorePercentage), borderColor: '#0958d9', backgroundColor: 'rgba(9,88,217,.12)', fill: true, tension: .3, pointRadius: 4 }] },
+                data: { labels: stats.Recent.map((r, i) => i + 1), datasets: [{ label: 'Điểm (%)', data: stats.Recent.map(r => r.ScorePercentage), borderColor: '#f26725', backgroundColor: 'rgba(242,103,37,.12)', fill: true, tension: .3, pointRadius: 4 }] },
                 options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => stats.Recent[it[0].dataIndex].ExamCode } } },
                     scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }, x: { title: { display: true, text: 'Lượt làm (cũ → mới)' } } } }
             });

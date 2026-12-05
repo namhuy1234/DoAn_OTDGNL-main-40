@@ -1,4 +1,5 @@
 """Infrastructure: JWT implementation (PyJWT)."""
+import hashlib
 import os
 import secrets
 import warnings
@@ -20,6 +21,11 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
 
 
+def password_stamp(stored_password: str) -> str:
+    """Dấu của chuỗi mật khẩu đang lưu: đổi mật khẩu thì dấu đổi, token cũ hết hiệu lực."""
+    return hashlib.sha256(str(stored_password or "").encode("utf-8")).hexdigest()[:16]
+
+
 class JwtTokenService(ITokenService):
     def create_access_token(self, user: User) -> str:
         expire = datetime.now(timezone.utc) + timedelta(minutes=JWT_EXPIRE_MINUTES)
@@ -27,9 +33,17 @@ class JwtTokenService(ITokenService):
             "sub": user.username,
             "role": user.role,
             "user_id": user.id,
+            "pv": password_stamp(user.password),
             "exp": expire,
         }
         return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
+
+    def matches_password(self, payload: dict, stored_password: str) -> bool:
+        # Token cấp trước bản 04/12/2026 chưa có "pv": vẫn nhận đến khi hết hạn tự nhiên (tối đa JWT_EXPIRE_MINUTES)
+        # để người đang đăng nhập không bị đăng xuất khi cập nhật. Mọi token cấp từ nay đều có "pv".
+        if "pv" not in payload:
+            return True
+        return payload.get("pv") == password_stamp(stored_password)
 
     def decode_access_token(self, token: str) -> dict | None:
         try:

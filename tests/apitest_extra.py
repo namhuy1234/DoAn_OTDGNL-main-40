@@ -24,13 +24,13 @@ res = []
 def add(id, name, req, expect_txt, actual_txt, ok, sev):
     res.append(dict(id=id, name=name, req=req, expect=expect_txt, actual=actual_txt, ok=ok, severity=sev))
 # TC32
-s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}]}); r = json.loads(b)
+s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}]}, adm); r = json.loads(b)
 add("TC32", "Chỉ nộp 1/4 câu của đề (đúng câu đó)", "POST /api/exam/submit", "25% (mẫu số = 4 câu của đề)", f'{r["ScorePercentage"]}% (mẫu số = {r["TotalQuestions"]})', r["ScorePercentage"] == 25.0, "S1")
 # TC33
-s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}] * 10})
+s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}] * 10}, adm)
 add("TC33", "Nộp trùng 10 lần cùng một câu đúng", "POST /api/exam/submit", "400 (từ chối mã câu hỏi trùng)", f'{s}: {b[:60]}', s == 400, "S2")
 # TC34
-s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}, {"questionId": su["Id"], "selectedAnswer": su["CorrectAnswer"]}]})
+s, b = call("POST", "/exam/submit", {"answers": [{"questionId": toan[0]["Id"], "selectedAnswer": toan[0]["CorrectAnswer"]}, {"questionId": su["Id"], "selectedAnswer": su["CorrectAnswer"]}]}, adm)
 add("TC34", "Nộp lẫn câu thuộc hai môn/bộ đề khác nhau", "POST /api/exam/submit", "400 (câu ngoài bộ đề)", f'{s}: {b[:60]}', s == 400, "S2")
 # TC35
 bad = {"Content": "", "OptionA": "", "OptionB": "", "OptionC": "", "OptionD": "", "CorrectAnswer": "Z", "SubjectCategory": "", "Explanation": "", "ExamCode": "VERIFY-TMP"}
@@ -55,10 +55,11 @@ lo = any(q["CorrectAnswer"] or q["Explanation"] for q in qs_cong_khai)
 add("TC38", "API công khai không được chứa đáp án trước khi nộp bài", "GET /api/questions", "không có CorrectAnswer/Explanation", "có CorrectAnswer và Explanation" if lo else "CorrectAnswer, Explanation để trống", not lo, "S2")
 # TC39
 import pyodbc
-cn = pyodbc.connect(r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;")
+from chung import CS
+cn = pyodbc.connect(CS)
 pw = cn.cursor().execute("SELECT Password FROM Users WHERE Username='admin'").fetchone()[0]
 add("TC39", "Mật khẩu trong bảng Users phải được băm", "Truy vấn SELECT Password FROM Users", "chuỗi băm (có salt)", pw[:14] + "…" if pw != "Admin@123" else "văn bản thuần (so khớp trực tiếp)", pw != "Admin@123", "S1")
 cn.cursor().execute("DELETE FROM Users WHERE Username = ?", tam); cn.cursor().execute("DELETE FROM Exams WHERE ExamCode = 'VERIFY-TMP'"); cn.commit()
 base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apitest_full.result.json"), encoding="utf8"))
-json.dump({"base": base, "extra": res}, open("apitest_v2.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+json.dump({"base": base, "extra": res}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apitest_extra.result.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 for r in res: print(r["id"], "ĐẠT" if r["ok"] else "KHÔNG ĐẠT", "|", r["severity"], "|", r["name"], "->", r["actual"])

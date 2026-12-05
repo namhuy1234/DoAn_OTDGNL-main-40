@@ -1,7 +1,7 @@
 """Presentation: Questions router."""
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import PlainTextResponse
 
 from application.dto.question import QuestionDto
@@ -17,10 +17,14 @@ def _error(err: Exception) -> PlainTextResponse:
 
 
 @router.get("")
-async def get_all_questions(user: Optional[dict] = Depends(get_optional_user),
+async def get_all_questions(exam_code: Optional[str] = Query(None, alias="examCode", max_length=100),
+                            brief: bool = Query(False), user: Optional[dict] = Depends(get_optional_user),
                             use_case: QuestionUseCase = Depends(question_use_case)):
+    """examCode: chỉ lấy câu của một bộ đề. brief=true: chỉ mã câu, mã đề, môn, dạng câu (để đếm bộ đề)."""
+    if brief:
+        return use_case.summary()
     # Chỉ admin (gửi kèm token) mới nhận đáp án đúng và lời giải; học sinh nhận đề trống đáp án.
-    return use_case.get_all(with_answer=is_admin(user))
+    return use_case.get_all(with_answer=is_admin(user), exam_code=exam_code)
 
 
 @router.post("", status_code=201)

@@ -2,7 +2,7 @@
 """Kiem thu hop trang:
 (1) Duong co so (Basis Path) ham AuthUseCase.register: V(G) = so nut quyet dinh + 1 = 6 + 1 = 7,
     goi truc tiep ham voi repository gia, moi duong mot ca kiem thu.
-(2) Do phu cau lenh va nhanh cua back-end bang coverage.py khi chay toan bo kiem thu API.
+(2) Do phu cau lenh va nhanh cua back-end bang coverage.py khi chay kiemthu_ai.py va toan bo kiem thu API.
 Tu chay back-end o cong 8000, vi vay phai tat back-end khac truoc: python tests/kiemthu_hoptrang.py"""
 import os, socket, subprocess, sys, tempfile, threading, time
 
@@ -42,14 +42,25 @@ print(f"\nTONG HOP: {dat}/{len(DS)} duong co so dat\n")
 srv = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="critical"))
 
 
+# Cac nhanh loi cua phan goi AI chay ngay trong tien trinh dang duoc do (may chu AI gia, khong goi dich vu ngoai).
+import contextlib, io, logging
+sys.path.insert(0, T)
+import kiemthu_ai
+logging.getLogger('onthidgnl.ai').disabled = True
+with contextlib.redirect_stdout(io.StringIO()):
+    ai_dat, ai_tong = kiemthu_ai.chay()
+logging.getLogger('onthidgnl.ai').disabled = False
+print(f"2. NHANH LOI CUA PHAN GOI AI (kiemthu_ai.py): {ai_dat}/{ai_tong} ca dat", flush=True)
+
+
 def chay_kiem_thu():
     for _ in range(40):
         try: socket.create_connection(("127.0.0.1", 8000), 1).close(); break
         except OSError: time.sleep(0.25)
-    print("2. DO PHU MA NGUON bang coverage.py: chay apitest_full, apitest_extra, kiemthu_hopden, kiemthu_v8, kiemthu_v12 tren back-end duoc do", flush=True)
+    print("3. DO PHU MA NGUON bang coverage.py: kiemthu_ai (o tren) va chay apitest_full, apitest_extra, kiemthu_hopden, kiemthu_v8, kiemthu_v12, kiemthu_v13, kiemthu_v14, kiemthu_v16 tren back-end duoc do", flush=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         env = dict(os.environ, PYTHONIOENCODING="utf8")
-        for f in ("apitest_full.py", "apitest_extra.py", "kiemthu_hopden.py", "kiemthu_v8.py", "kiemthu_v12.py"):
+        for f in ("apitest_full.py", "apitest_extra.py", "kiemthu_hopden.py", "kiemthu_v8.py", "kiemthu_v12.py", "kiemthu_v13.py", "kiemthu_v14.py", "kiemthu_v16.py"):
             r = subprocess.run([sys.executable, os.path.join(T, f)], cwd=d, env=env, capture_output=True)
             print(f"   da chay {f}: ma thoat {r.returncode}", flush=True)
     srv.should_exit = True
@@ -59,5 +70,6 @@ threading.Thread(target=chay_kiem_thu, daemon=True).start()
 srv.run()  # may chu chay o luong chinh de coverage do duoc cac ham xu ly
 cov.stop(); cov.save()
 print(); cov.report(show_missing=False, skip_empty=True, sort="-cover")
-cn = pyodbc.connect(r"DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=OnThiDGNL_DB;Trusted_Connection=yes;TrustServerCertificate=yes;", autocommit=True)
+from chung import CS
+cn = pyodbc.connect(CS, autocommit=True)
 cn.execute("DELETE FROM Users WHERE Username='tmpuser'"); cn.execute("DELETE FROM Questions WHERE ExamCode IN ('TMP','VERIFY-TMP')"); cn.execute("DELETE FROM Exams WHERE ExamCode IN ('TMP','VERIFY-TMP','KT-TMP')"); cn.close()

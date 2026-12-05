@@ -42,22 +42,34 @@
     }
 
     function normalizeQuestion(raw) {
+        const type = String(findField(raw, 'QuestionType') || 'TN').trim().toUpperCase();
+        const answer = String(findField(raw, 'CorrectAnswer') || '').trim();
+        const points = Number(String(findField(raw, 'Points') || '').replace(',', '.'));
         return {
+            QuestionType: type,
+            Points: points > 0 ? points : 1,
+            KeyPoints: String(findField(raw, 'KeyPoints') || '').trim(),
             Content: String(findField(raw, 'Content') || '').trim(),
             OptionA: String(findField(raw, 'OptionA') || '').trim(),
             OptionB: String(findField(raw, 'OptionB') || '').trim(),
             OptionC: String(findField(raw, 'OptionC') || '').trim(),
             OptionD: String(findField(raw, 'OptionD') || '').trim(),
-            CorrectAnswer: String(findField(raw, 'CorrectAnswer') || '').trim().toUpperCase(),
+            CorrectAnswer: type === 'TN' || type === 'DS' ? answer.toUpperCase() : answer,
             SubjectCategory: String(findField(raw, 'SubjectCategory') || 'Khác').trim().replace(/^Khac$/i, 'Khác'),
             Explanation: String(findField(raw, 'Explanation') || '').trim(),
             ExamCode: String(findField(raw, 'ExamCode') || '').trim()
         };
     }
 
+    // Kiểm tra sơ bộ; máy chủ kiểm tra lại đầy đủ trước khi lưu.
     function isValidQuestion(q) {
-        return q.Content && q.OptionA && q.OptionB && q.OptionC && q.OptionD &&
-            ['A', 'B', 'C', 'D'].includes(q.CorrectAnswer);
+        const type = q.QuestionType || 'TN';
+        const options = q.OptionA && q.OptionB && q.OptionC && q.OptionD;
+        if (!q.Content) return false;
+        if (type === 'DS') return !!(options && q.CorrectAnswer);
+        if (type === 'NG') return !!q.CorrectAnswer;
+        if (type === 'TL') return true;
+        return !!options && ['A', 'B', 'C', 'D'].includes(q.CorrectAnswer);
     }
 
     function renderPreview(items) {

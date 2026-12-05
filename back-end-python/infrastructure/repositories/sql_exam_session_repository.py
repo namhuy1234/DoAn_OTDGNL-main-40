@@ -37,6 +37,30 @@ class SqlExamSessionRepository(IExamSessionRepository):
             cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", session_id)
             return _row_to_session(cur.fetchone())
 
+    def open(self, user_id: int, exam_code: str, seconds: int, grace_seconds: int) -> ExamSession:
+        # Tìm và tạo trong cùng một giao dịch, khóa khoảng khóa (UPDLOCK, HOLDLOCK) để hai yêu cầu đến cùng lúc
+        # không tạo ra hai lượt.
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT TOP 1 Id FROM ExamSessions WITH (UPDLOCK, HOLDLOCK) "
+                "WHERE UserId = ? AND ExamCode = ? AND SubmittedAt IS NULL "
+                "AND SYSDATETIME() <= DATEADD(SECOND, ?, DeadlineAt) ORDER BY Id DESC",
+                int(user_id), exam_code, int(grace_seconds),
+            )
+            row = cur.fetchone()
+            if row:
+                session_id = int(row[0])
+            else:
+                cur.execute(
+                    "INSERT INTO ExamSessions (UserId, ExamCode, StartedAt, DeadlineAt) OUTPUT INSERTED.Id "
+                    "VALUES (?, ?, SYSDATETIME(), DATEADD(SECOND, ?, SYSDATETIME()))",
+                    int(user_id), exam_code, int(seconds),
+                )
+                session_id = int(cur.fetchone()[0])
+            cur.execute("SELECT " + _COLUMNS + " FROM ExamSessions WHERE Id = ?", session_id)
+            return _row_to_session(cur.fetchone())
+
     def get_by_id(self, session_id: int) -> Optional[ExamSession]:
         with get_db() as conn:
             cur = conn.cursor()
@@ -69,6 +93,15 @@ class SqlExamSessionRepository(IExamSessionRepository):
             )
             return int(cur.fetchone()[0] or 0) > 0
 
+    def release(self, session_id: int) -> None:
+        with get_db() as conn:
+            conn.cursor().execute("UPDATE ExamSessions SET SubmittedAt = NULL WHERE Id = ? AND ResultId IS NULL",
+                                  int(session_id))
+
     def attach_result(self, session_id: int, result_id: int) -> None:
         with get_db() as conn:
-            conn.cursor().execute("UPDATE ExamSessions SET ResultId = ? WHERE Id = ?", int(result_id), int(session_id))
+            cur = conn.cursor()
+            cur.execute("UPDATE ExamSessions SET ResultId = ? WHERE Id = ? AND SubmittedAt IS NOT NULL AND ResultId IS NULL",
+                        int(result_id), int(session_id))
+            if cur.rowcount != 1:  # không cập nhật được dòng nào: báo lỗi để use case ghi nhật ký
+                raise RuntimeError(f"Không gắn được kết quả {result_id} vào lượt thi {session_id}.")

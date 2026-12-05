@@ -30,7 +30,7 @@ tk = lambda u, p: json.loads(call("POST", "/auth/login", {"Username": u, "Passwo
 adm, stu = tk("admin", "Admin@123"), tk("hocsinh", "Hoc@1234")
 de = [q for q in json.loads(call("GET", "/questions", None, adm)[1]) if q["ExamCode"] == "SINH10-GK1-MD01"]  # token admin de co dap an
 assert len(de) == 12
-nop = lambda ds: call("POST", "/exam/submit", {"answers": ds})
+nop = lambda ds: call("POST", "/exam/submit", {"answers": ds}, stu)  # phai dang nhap moi nop bai
 Q = {"Content": "Cau kiem thu", "OptionA": "a", "OptionB": "b", "OptionC": "c", "OptionD": "d", "CorrectAnswer": "A", "SubjectCategory": "Sinh học", "Explanation": "", "ExamCode": "KT-TMP"}
 
 nhom("1. PHAN VUNG TUONG DUONG (EP) - dang ky, lop hop le / khong hop le cua mat khau va ten dang nhap")

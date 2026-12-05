@@ -13,16 +13,24 @@ from application.interfaces.image_storage import IImageStorage
 FOLDER = os.getenv("CLOUDINARY_FOLDER", "ontidgnl/cau-hoi")
 
 
+def _that(value) -> str:
+    # Chuỗi mẫu kiểu "dan_api_key_cua_ban_vao_day" hay "<khoa>" coi như chưa điền.
+    v = (value or "").strip()
+    return "" if not v or "cua_ban" in v.lower() or v.startswith("<") else v
+
+
 def _configure() -> bool:
-    name = os.getenv("CLOUDINARY_CLOUD_NAME")
-    key = os.getenv("CLOUDINARY_API_KEY")
-    secret = os.getenv("CLOUDINARY_API_SECRET")
+    name = _that(os.getenv("CLOUDINARY_CLOUD_NAME"))
+    key = _that(os.getenv("CLOUDINARY_API_KEY"))
+    secret = _that(os.getenv("CLOUDINARY_API_SECRET"))
     if name and key and secret:
         cloudinary.config(cloud_name=name, api_key=key, api_secret=secret, secure=True)
-    elif os.getenv("CLOUDINARY_URL"):
+        return True
+    if _that(os.getenv("CLOUDINARY_URL")):
         cloudinary.config(secure=True)  # SDK tự đọc CLOUDINARY_URL
-    cfg = cloudinary.config()
-    return bool(cfg.cloud_name and cfg.api_key and cfg.api_secret)
+        cfg = cloudinary.config()
+        return bool(cfg.cloud_name and cfg.api_key and cfg.api_secret)
+    return False
 
 
 class CloudinaryImageStorage(IImageStorage):

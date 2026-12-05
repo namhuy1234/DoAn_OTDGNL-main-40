@@ -4,6 +4,9 @@
 -- dữ liệu mẫu chỉ thêm khi chưa có. Muốn xóa sạch để cài lại từ đầu thì dùng DatLai_CSDL_XoaHetDuLieu.sql.
 -- Thứ tự cài đầy đủ (hoặc chạy CaiDatCSDL.bat): OnThiDGNL_DB.sql -> BoSung_NganHangDe_8Mon.sql
 --   -> NangCap_V8_LichSu_HinhAnh.sql -> NangCap_V12_AnToan_DuLieu.sql
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 IF DB_ID(N'OnThiDGNL_DB') IS NULL CREATE DATABASE OnThiDGNL_DB;
 GO
 -- SQL Server Express mặc định bật AUTO_CLOSE: CSDL tự đóng khi rảnh, lần kết nối đầu tiên sau đó

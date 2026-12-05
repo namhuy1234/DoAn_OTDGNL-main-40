@@ -21,3 +21,7 @@ class QuestionDto(BaseModel):
     ExamCode: Annotated[str, Field(validation_alias=aliases("ExamCode"))] = ""
     # Đường dẫn ảnh minh họa trên Cloudinary (có thể để trống).
     ImageUrl: Annotated[Optional[str], Field(validation_alias=aliases("ImageUrl"))] = ""
+    # TN (mặc định), DS, NG, TL. Điểm để trống thì mỗi câu 1 điểm.
+    QuestionType: Annotated[Optional[str], Field(validation_alias=aliases("QuestionType"))] = "TN"
+    Points: Annotated[Optional[float], Field(validation_alias=aliases("Points"))] = None
+    KeyPoints: Annotated[Optional[str], Field(validation_alias=aliases("KeyPoints"))] = ""

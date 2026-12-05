@@ -39,10 +39,10 @@ t("TC17", "Xóa câu hỏi (admin)", "DELETE", f"/questions/{nid}", None, adm, 2
 t("TC18", "Xóa câu hỏi không tồn tại", "DELETE", f"/questions/{nid}", None, adm, 404)
 toan = [x for x in qs if x["ExamCode"] == "ĐỀ-01" and x["SubjectCategory"] == "Toán"]
 ans = [{"questionId": x["Id"], "selectedAnswer": x["CorrectAnswer"]} for x in toan]
-t("TC19", "Nộp bài đúng toàn bộ (kỳ vọng 100%)", "POST", "/exam/submit", {"answers": ans}, None, 200, lambda b: json.loads(b)["ScorePercentage"] == 100.0)
+t("TC19", "Nộp bài đúng toàn bộ (kỳ vọng 100%)", "POST", "/exam/submit", {"answers": ans}, stu, 200, lambda b: json.loads(b)["ScorePercentage"] == 100.0)
 mix = [dict(a) for a in ans]; mix[0]["selectedAnswer"] = "D"; mix[1]["selectedAnswer"] = ""
-t("TC20", "Nộp bài sai 1 câu, bỏ trống 1 câu (kỳ vọng 50%)", "POST", "/exam/submit", {"answers": mix}, None, 200, lambda b: json.loads(b)["ScorePercentage"] == 50.0)
-t("TC21", "Nộp bài không có dữ liệu trả lời", "POST", "/exam/submit", {"answers": []}, None, 400)
+t("TC20", "Nộp bài sai 1 câu, bỏ trống 1 câu (kỳ vọng 50%)", "POST", "/exam/submit", {"answers": mix}, stu, 200, lambda b: json.loads(b)["ScorePercentage"] == 50.0)
+t("TC21", "Nộp bài không có dữ liệu trả lời", "POST", "/exam/submit", {"answers": []}, stu, 400)
 t("TC22", "Truy cập đường dẫn viết hoa (/api/Questions)", "GET", "/Questions", None, None, 200)
 # --- bo sung
 t("TC23", "Tấn công SQL injection ở ô tên đăng nhập (' OR '1'='1' --)", "POST", "/auth/login", {"Username": "' OR '1'='1' --", "Password": "x"}, None, 401)
@@ -52,9 +52,13 @@ tok_tampered = adm[:-3] + ("AAA" if not adm.endswith("AAA") else "BBB")
 t("TC26", "Token bị sửa chữ ký khi thêm câu hỏi", "POST", "/questions", q, tok_tampered, 401)
 t("TC27", "Gửi JSON sai cú pháp khi đăng nhập", "POST", "/auth/login", None, None, 422, raw=b"{Username: admin")
 # V8: bài làm không có câu hỏi hợp lệ bị từ chối (trước đây trả 200, 0 câu đúng)
-t("TC28", "Nộp bài với mã câu hỏi không tồn tại", "POST", "/exam/submit", {"answers": [{"questionId": 999999, "selectedAnswer": "A"}]}, None, 400)
+t("TC28", "Nộp bài với mã câu hỏi không tồn tại", "POST", "/exam/submit", {"answers": [{"questionId": 999999, "selectedAnswer": "A"}]}, stu, 400)
 t("TC29", "Gửi tên trường dạng chữ thường (username/password) khi đăng nhập", "POST", "/auth/login", {"username": "hocsinh", "password": "Hoc@1234"}, None, 200, lambda b: "AccessToken" in b)
-t("TC30", "Lưu câu hỏi chứa mã HTML/script (kiểm tra lưu trữ nguyên văn)", "POST", "/questions", dict(q, Content="<img src=x onerror=alert(1)> test", ExamCode="TMP"), adm, 201)
+_s, _b = t("TC30", "Lưu câu hỏi chứa mã HTML/script (kiểm tra lưu trữ nguyên văn)", "POST", "/questions", dict(q, Content="<img src=x onerror=alert(1)> test", ExamCode="TMP"), adm, 201)
+if _s == 201:  # đọc lại từ API: nội dung được lưu nguyên văn (giao diện tự thoát HTML khi hiển thị, ca UI18)
+    _id = json.loads(_b)["Id"]
+    _luu = [x["Content"] for x in json.loads(call("GET", "/questions?examCode=TMP", None, adm)[1]) if x["Id"] == _id]
+    res[-1]["ok"] = res[-1]["ok"] and _luu == ["<img src=x onerror=alert(1)> test"]
 xid = [json.loads(call("GET", "/questions")[1])][0]
 xid = [x["Id"] for x in xid if x["ExamCode"] == "TMP"]
 for i in xid: call("DELETE", f"/questions/{i}", None, adm)
@@ -76,7 +80,7 @@ def timeit(fn, n=50):
 perf = {
     "GET /api/questions": timeit(lambda: call("GET", "/questions")),
     "POST /api/auth/login": timeit(lambda: call("POST", "/auth/login", {"Username": "hocsinh", "Password": "Hoc@1234"})),
-    "POST /api/exam/submit (4 câu)": timeit(lambda: call("POST", "/exam/submit", {"answers": ans})),
+    "POST /api/exam/submit (4 câu)": timeit(lambda: call("POST", "/exam/submit", {"answers": ans}, stu)),
 }
 json.dump(perf, open(os.path.join(HERE, "perf.result.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 # Don du lieu tam: xoa tai khoan tmpuser do TC03 tao (truoc day bi bo sot, xem BUG-20)

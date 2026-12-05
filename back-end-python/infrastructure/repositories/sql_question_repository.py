@@ -10,6 +10,7 @@ class SqlQuestionRepository(IQuestionRepository):
     _COLUMNS = [
         "Id", "Content", "OptionA", "OptionB", "OptionC", "OptionD",
         "CorrectAnswer", "SubjectCategory", "Explanation", "ExamCode", "ImageUrl",
+        "QuestionType", "Points", "KeyPoints",
     ]
     # Các cột ghi được (mọi cột trừ Id), cùng thứ tự với _values()
     _INSERT = (f"INSERT INTO Questions ({', '.join(_COLUMNS[1:])}) OUTPUT INSERTED.Id "
@@ -19,7 +20,8 @@ class SqlQuestionRepository(IQuestionRepository):
     @staticmethod
     def _values(q: Question) -> tuple:
         return (q.content, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer,
-                q.subject_category, q.explanation, q.exam_code or None, q.image_url or None)
+                q.subject_category, q.explanation, q.exam_code or None, q.image_url or None,
+                q.question_type or "TN", q.points or 1, q.key_points or None)
 
     def _insert(self, cur, q: Question) -> int:
         cur.execute(self._INSERT, self._values(q))
@@ -40,17 +42,24 @@ class SqlQuestionRepository(IQuestionRepository):
             explanation=data["Explanation"] or "",
             exam_code=data.get("ExamCode") or "",
             image_url=data.get("ImageUrl") or "",
+            question_type=data.get("QuestionType") or "TN",
+            points=float(data.get("Points") or 1),
+            key_points=data.get("KeyPoints") or "",
         )
 
-    def get_all(self) -> List[Question]:
+    def get_all(self, exam_code: Optional[str] = None) -> List[Question]:
+        code = (exam_code or "").strip() or None
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute(
-                "SELECT Id, Content, OptionA, OptionB, OptionC, OptionD, "
-                "CorrectAnswer, SubjectCategory, Explanation, ExamCode, ImageUrl "
-                "FROM Questions ORDER BY Id"
-            )
+            cur.execute(f"SELECT {', '.join(self._COLUMNS)} FROM Questions WHERE (? IS NULL OR LTRIM(RTRIM(ExamCode)) = ?) ORDER BY Id",
+                        code, code)
             return [self._row_to_question(row) for row in cur.fetchall()]
+
+    def get_summary(self) -> List[tuple]:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT Id, ExamCode, SubjectCategory, QuestionType FROM Questions ORDER BY Id")
+            return [(int(r[0]), r[1] or "", r[2] or "", r[3] or "TN") for r in cur.fetchall()]
 
     def create(self, question: Question) -> int:
         with get_db() as conn:
@@ -78,11 +87,7 @@ class SqlQuestionRepository(IQuestionRepository):
         if not ids:
             return []
         placeholders = ", ".join("?" for _ in ids)
-        sql = (
-            "SELECT Id, Content, OptionA, OptionB, OptionC, OptionD, "
-            "CorrectAnswer, SubjectCategory, Explanation, ExamCode, ImageUrl "
-            f"FROM Questions WHERE Id IN ({placeholders})"
-        )
+        sql = f"SELECT {', '.join(self._COLUMNS)} FROM Questions WHERE Id IN ({placeholders})"
         with get_db() as conn:
             cur = conn.cursor()
             cur.execute(sql, *ids)
@@ -96,3 +101,12 @@ class SqlQuestionRepository(IQuestionRepository):
                 exam_code.strip(), subject, subject,
             )
             return int(cur.fetchone()[0] or 0)
+
+    def total_points(self, exam_code: str, subject: Optional[str] = None) -> float:
+        with get_db() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT SUM(Points) FROM Questions WHERE LTRIM(RTRIM(ExamCode)) = ? AND (? IS NULL OR SubjectCategory = ?)",
+                exam_code.strip(), subject, subject,
+            )
+            return float(cur.fetchone()[0] or 0)

@@ -89,7 +89,7 @@ st3 = J(call("POST", "/exam/start", {"examCode": "SINH10-GK1-MD01"}, hs))
 ca("LT09", "Luot thi bo de Sinh nhung nop cau bo de Lich su", 400, call("POST", "/exam/submit", {"answers": [tl(khac)], "sessionId": st3["SessionId"]}, hs)[0])
 
 nhom("4. KIEM TRA BAI NOP VA BAN CHUP CAU HOI KHI XEM LAI")
-ca("NB01", "Tron 1 cau that va 1 ma cau khong ton tai", 400, call("POST", "/exam/submit", {"answers": [tl(de[0]), {"questionId": 999999, "selectedAnswer": "A"}]})[0])
+ca("NB01", "Tron 1 cau that va 1 ma cau khong ton tai", 400, call("POST", "/exam/submit", {"answers": [tl(de[0]), {"questionId": 999999, "selectedAnswer": "A"}]}, hs)[0])
 q0 = {"Content": "Cau goc KT12", "OptionA": "a", "OptionB": "b", "OptionC": "c", "OptionD": "d", "CorrectAnswer": "A", "SubjectCategory": "Toán", "ExamCode": f"KT12-SNAP-{TAG}"}
 qid = J(call("POST", "/questions", q0, adm))["Id"]
 s4 = J(call("POST", "/exam/start", {"examCode": f"KT12-SNAP-{TAG}"}, hs))
@@ -127,6 +127,8 @@ mid = next(u["Id"] for u in J(call("GET", "/users", tok=adm)) if u["Username"] =
 s, b, _ = call("POST", f"/users/{mid}/reset-password", tok=adm)
 tam = json.loads(b).get("TemporaryPassword", "") if s == 200 else ""
 ca("MK05", "Admin cap mat khau tam; dang nhap bang mat khau tam", "200/200", f"{s}/{call('POST', '/auth/login', {'Username': hsu, 'Password': tam})[0]}")
+# Mat khau vua duoc cap lai nen token cu het hieu luc (BUG-38): dang nhap lai bang mat khau tam.
+hs = json.loads(call("POST", "/auth/login", {"Username": hsu, "Password": tam})[1])["AccessToken"]
 ca("MK06", "Hoc sinh tu goi cap mat khau tam cho nguoi khac", 403, call("POST", "/users/1/reset-password", tok=hs)[0])
 
 nhom("7. ANH TAI LEN VA CORS")

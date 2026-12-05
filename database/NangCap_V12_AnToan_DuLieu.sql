@@ -6,6 +6,9 @@
 -- Chạy được nhiều lần (mọi lệnh đều kiểm tra tồn tại trước):
 --   sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i database\NangCap_V12_AnToan_DuLieu.sql
 -- Cần chạy NangCap_V8_LichSu_HinhAnh.sql trước (tạo Exams, ExamResults, ExamResultAnswers).
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 USE OnThiDGNL_DB;
 GO
 IF OBJECT_ID(N'dbo.Exams', N'U') IS NULL OR OBJECT_ID(N'dbo.ExamResultAnswers', N'U') IS NULL

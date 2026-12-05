@@ -2,6 +2,9 @@
 --   1. Cột ImageUrl cho câu hỏi: lưu đường dẫn ảnh minh họa đã tải lên Cloudinary.
 --   2. Bảng ExamResults: lưu lịch sử làm bài để xem lại và thống kê kết quả học tập.
 -- Chạy được nhiều lần (có kiểm tra tồn tại). Chạy bằng: sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i NangCap_V8_LichSu_HinhAnh.sql
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 USE OnThiDGNL_DB;
 GO
 

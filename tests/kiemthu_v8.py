@@ -35,7 +35,7 @@ tl = lambda q, ok=True: {"questionId": q["Id"], "selectedAnswer": q["CorrectAnsw
 nhom("1. BAO MAT DU LIEU")
 ca("BM01", "GET /questions khong token: khong lo dap an, loi giai", "an", "an" if not any(q["CorrectAnswer"] or q["Explanation"] for q in J(call("GET", "/questions"))) else "lo")
 ca("BM02", "GET /questions token hoc sinh: van khong lo dap an", "an", "an" if not any(q["CorrectAnswer"] for q in J(call("GET", "/questions", tok=hs))) else "lo")
-ca("BM03", "GET /questions token admin: co dap an de quan ly", "co", "co" if all(q["CorrectAnswer"] for q in J(call("GET", "/questions", tok=adm))) else "thieu")
+ca("BM03", "GET /questions token admin: co dap an de quan ly", "co", "co" if all(q["CorrectAnswer"] or q["QuestionType"] == "TL" for q in J(call("GET", "/questions", tok=adm))) else "thieu")
 pw = pyodbc.connect(CS).execute("SELECT Password FROM Users WHERE Username=?", f"kt8_{TAG}").fetchone()[0]
 ca("BM04", "Mat khau tai khoan moi luu dang bam PBKDF2", "bam", "bam" if pw.startswith("pbkdf2_sha256$") and "Kt8@2026" not in pw else "tho")
 ca("BM05", "GET /users khong tra cot mat khau", "khong", "khong" if all("Password" not in u for u in J(call("GET", "/users", tok=adm))) else "co")
@@ -47,11 +47,11 @@ ca("LS01", "Nop 12 cau (9 dung) co token: luu lich su", "True", r["Saved"])
 ca("LS02", "Diem = 9/12 = 75%", 75.0, r["ScorePercentage"])
 r2 = J(call("POST", "/exam/submit", {"answers": [tl(de[0])], "examCode": "SINH10-GK1-MD01", "sessionId": phien()}, hs))
 ca("LS03", "Nop 1/12 cau: mau so van la 12, 11 cau bo trong", "12/11", f'{r2["TotalQuestions"]}/{r2["BlankCount"]}')
-ca("LS04", "Nop khong token (khach): cham diem nhung khong luu", "False", J(call("POST", "/exam/submit", {"answers": [tl(de[0])]}))["Saved"])
-ca("LS05", "De tong hop DE-01 lam theo mon Toan: mau so 4 cau", 4, J(call("POST", "/exam/submit", {"answers": [tl(toan01[0])]}))["TotalQuestions"])
-ca("LS06", "Gui trung cau hoi: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0])] * 2})[0])
-ca("LS07", "Tron cau cua hai bo de: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0]), tl(khac)]})[0])
-ca("LS08", "Khai bao ma de khac voi cau hoi: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0])], "examCode": "TOAN-DE01"})[0])
+ca("LS04", "Nop khong token: phai dang nhap moi duoc thi", 401, call("POST", "/exam/submit", {"answers": [tl(de[0])]})[0])
+ca("LS05", "De tong hop DE-01 lam theo mon Toan: mau so 4 cau", 4, J(call("POST", "/exam/submit", {"answers": [tl(toan01[0])]}, hs))["TotalQuestions"])
+ca("LS06", "Gui trung cau hoi: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0])] * 2}, hs)[0])
+ca("LS07", "Tron cau cua hai bo de: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0]), tl(khac)]}, hs)[0])
+ca("LS08", "Khai bao ma de khac voi cau hoi: tu choi", 400, call("POST", "/exam/submit", {"answers": [tl(de[0])], "examCode": "TOAN-DE01"}, hs)[0])
 h = J(call("GET", "/exam/history", tok=hs))
 ca("LS09", "GET /exam/history: 2 luot, moi nhat truoc", "2/8.33", f'{len(h)}/{h[0]["ScorePercentage"]}')
 ca("LS10", "GET /exam/history khong token", 401, call("GET", "/exam/history")[0])
@@ -66,7 +66,7 @@ ca("TK01", "Tong quan: 2 luot, TB (75+8.33)/2, cao nhat 75", f"2/{round((75 + 8.
 ca("TK02", "Thong ke theo mon: 1 mon Sinh hoc", "Sinh học", ",".join(s["Subject"] for s in st["BySubject"]))
 lb = J(call("GET", "/exam/leaderboard?subject=" + urllib.request.quote("Sinh học")))
 ca("TK03", "Bang thanh tich mon Sinh: diem giam dan", "True", all(lb[i]["ScorePercentage"] >= lb[i + 1]["ScorePercentage"] for i in range(len(lb) - 1)))
-ca("TK04", "Moi hoc sinh moi bo de chi 1 dong (diem cao nhat)", "True", len({(x["Username"], x["ExamCode"]) for x in lb}) == len(lb))
+ca("TK04", "Moi hoc sinh moi bo de chi 1 dong (diem cao nhat)", "True", len({(x["UserId"], x["ExamCode"]) for x in lb}) == len(lb))
 ca("TK05", "Thong ke toan he thong: hoc sinh goi", 403, call("GET", "/exam/overview", tok=hs)[0])
 ca("TK06", "Thong ke toan he thong: admin goi", 200, call("GET", "/exam/overview", tok=adm)[0])
 
@@ -102,7 +102,7 @@ ca("CH06", "Anh https (Cloudinary) duoc luu", "https://res.cloudinary.com/demo/i
    J(call("PUT", f"/questions/{qid2}", dict(q, ExamCode=f"KT8-AUTO-{TAG}", ImageUrl="https://res.cloudinary.com/demo/image/upload/sample.jpg"), adm))["ImageUrl"])
 call("DELETE", f"/questions/{qid2}", tok=adm)
 
-nhom("7. ANH CAU HOI (Cloudinary)")
+nhom("7. ANH CAU HOI (Cloudinary, hoac luu tren may chu khi chua co khoa)")
 cfg = J(call("GET", "/upload/status"))
 ca("CL01", "GET /upload/status khong lo khoa bi mat", "khong", "khong" if not any(k in json.dumps(cfg).lower() for k in ("secret", "api_key")) else "co")
 def png_1x1():
@@ -116,8 +116,12 @@ body = b"--" + bd + b'\r\nContent-Disposition: form-data; name="file"; filename=
 ctype = "multipart/form-data; boundary=" + bd.decode()
 ca("CL02", "Tai anh: hoc sinh", 403, call("POST", "/upload/image", raw=body, tok=hs, ctype=ctype)[0])
 s, b = call("POST", "/upload/image", raw=body, tok=adm, ctype=ctype)
-ca("CL03", "Tai anh PNG: admin" + (" (Cloudinary da cau hinh)" if cfg["Configured"] else " (chua cau hinh -> 503)"), 201 if cfg["Configured"] else 503, s)
-if s == 201: print("      URL Cloudinary:", json.loads(b)["Url"])
+ca("CL03", "Tai anh PNG: admin (luu tren " + cfg.get("Provider", "") + ")", 201 if cfg["Configured"] else 503, s)
+if s == 201:
+    url = json.loads(b)["Url"]
+    print("      URL anh:", url)
+    if url.startswith("/uploads/"):  # anh thu luu tren may chu: xoa sau khi kiem tra
+        os.remove(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "back-end-python", *url.strip("/").split("/")))
 txt = body.replace(b"Content-Type: image/png", b"Content-Type: text/plain")
 ca("CL04", "Tai tep khong phai anh", 400 if cfg["Configured"] else 503, call("POST", "/upload/image", raw=txt, tok=adm, ctype=ctype)[0])
 

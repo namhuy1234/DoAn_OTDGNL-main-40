@@ -8,9 +8,9 @@
     <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231668dc'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
 <body data-page="admin" data-admin-tab="de-thi" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
     <div id="siteHeader"></div>
@@ -19,7 +19,7 @@
         <nav class="text-sm text-slate-500 mb-6" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <a href="admin.html" class="hover:text-brand-600">Quản trị</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Bộ đề</span></nav>
         <div id="adminTabs"></div>
         <div class="page-hero">
-            <img class="bg" src="../assets/img/lam-bai-thi.jpg" alt="">
+            <img class="bg" src="../assets/img/sv-doi-ban-bang-phan.jpg" alt="">
             <div class="inner">
                 <div><span class="eyebrow">Trang quản trị</span><h1>Quản lý bộ đề</h1><p class="lead">Đặt tên, môn, thời gian làm bài (dùng cho đồng hồ thi thử) và mô tả của từng bộ đề. Câu hỏi gắn vào bộ đề qua mã đề.</p></div>
                 
@@ -41,6 +41,8 @@
                     <div><label for="fMinutes" class="block text-sm font-semibold text-slate-700 mb-1">Thời gian (phút)</label><input id="fMinutes" type="number" min="1" max="300" value="15" required class="field"></div>
                 </div>
                 <div><label for="fDesc" class="block text-sm font-semibold text-slate-700 mb-1">Mô tả (tùy chọn)</label><textarea id="fDesc" rows="2" maxlength="500" class="field"></textarea></div>
+                <div><label for="fType" class="block text-sm font-semibold text-slate-700 mb-1">Loại đề (kỳ thi)</label><select id="fType" class="field"></select></div>
+                <label class="flex items-start gap-2 text-sm"><input id="fTrial" type="checkbox" class="mt-1 accent-brand-600"><span><b>Cho thi thử không cần tài khoản</b><br><span class="text-slate-500">Mặc định tắt: học sinh phải đăng nhập mới được thi.</span></span></label>
                 <div class="flex gap-2">
                     <button type="submit" id="fSave" class="flex-1 py-2.5 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 transition">Thêm bộ đề</button>
                     <button type="button" id="fCancel" class="hidden px-4 py-2.5 rounded-full font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Hủy</button>
@@ -75,7 +77,8 @@
         else if (!OT.isAdmin()) document.getElementById('deniedBox').classList.remove('hidden');
         else { document.getElementById('content').classList.remove('hidden'); load(); }
 
-        document.getElementById('fSubject').innerHTML = OT.SUBJECTS.map(s => `<option>${OT.esc(s[0])}</option>`).join('') + '<option>Khác</option>';
+        document.getElementById('fSubject').innerHTML = OT.SUBJECTS.map(s => `<option>${OT.esc(s[0])}</option>`).join('') + '<option>Tổng hợp</option><option>Khác</option>';
+        document.getElementById('fType').innerHTML = ['CD', 'HSA', 'VACT', 'TSA', 'SPT'].map(k => `<option value="${k}">${OT.EXAMS[k].menu}</option>`).join('');
 
         function say(text, ok) { OT.setMessage(document.getElementById('formMsg'), text, ok ? 'success' : 'error'); }
 
@@ -95,7 +98,7 @@
             document.getElementById('examBody').innerHTML = rows.map(e => `
                 <tr class="border-b border-slate-100">
                     <td class="py-2.5 pr-3 font-medium break-all">${OT.esc(e.ExamCode)}</td>
-                    <td class="py-2.5 pr-3">${OT.esc(e.Title)}${e.Description ? `<p class="text-xs text-slate-500">${OT.esc(e.Description)}</p>` : ''}</td>
+                    <td class="py-2.5 pr-3">${OT.esc(e.Title)} ${e.ExamType && e.ExamType !== 'CD' ? `<span class="type-chip">${OT.esc((OT.EXAMS[e.ExamType] || {}).tat || e.ExamType)}</span>` : ''}${e.IsTrial ? ' <span class="type-chip">khách thi được</span>' : ''}${e.Description ? `<p class="text-xs text-slate-500">${OT.esc(e.Description)}</p>` : ''}</td>
                     <td class="py-2.5 pr-3 whitespace-nowrap">${OT.esc(e.SubjectCategory)}</td>
                     <td class="py-2.5 pr-3 text-center">${e.QuestionCount}</td>
                     <td class="py-2.5 pr-3 text-center whitespace-nowrap">${e.DurationMinutes} phút</td>
@@ -113,6 +116,8 @@
                 document.getElementById('fSubject').value = e.SubjectCategory || 'Khác';
                 document.getElementById('fMinutes').value = e.DurationMinutes;
                 document.getElementById('fDesc').value = e.Description || '';
+                document.getElementById('fType').value = e.ExamType || 'CD';
+                document.getElementById('fTrial').checked = !!e.IsTrial;
                 document.getElementById('formTitle').textContent = 'Sửa bộ đề ' + e.ExamCode;
                 document.getElementById('fSave').textContent = 'Lưu thay đổi';
                 document.getElementById('fCancel').classList.remove('hidden');
@@ -137,7 +142,9 @@
                 Title: document.getElementById('fTitle').value.trim(),
                 SubjectCategory: document.getElementById('fSubject').value,
                 DurationMinutes: Number(document.getElementById('fMinutes').value),
-                Description: document.getElementById('fDesc').value.trim()
+                Description: document.getElementById('fDesc').value.trim(),
+                ExamType: document.getElementById('fType').value,
+                IsTrial: document.getElementById('fTrial').checked
             };
             try {
                 await OT.api(editing ? '/Exams/' + editing : '/Exams', { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

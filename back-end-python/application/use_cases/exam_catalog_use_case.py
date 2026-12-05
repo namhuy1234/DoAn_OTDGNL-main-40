@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from application.dto.exam_info import ExamInfoDto
 from application.interfaces.repositories import IExamRepository
-from application.rules import (EXAM_SUBJECTS, MAX_DESCRIPTION, MAX_EXAM_CODE, MAX_TITLE, check_length,
+from application.rules import (EXAM_SUBJECTS, EXAM_TYPES, MAX_DESCRIPTION, MAX_EXAM_CODE, MAX_TITLE, check_length,
                                normalize_subject)
 from domain.entities.exam import Exam
 
@@ -17,10 +17,12 @@ def exam_to_dict(e: Exam) -> dict:
         "DurationMinutes": e.duration_minutes,
         "Description": e.description,
         "QuestionCount": e.question_count,
+        "ExamType": e.exam_type,
+        "IsTrial": e.is_trial,
     }
 
 
-def _validate(dto: ExamInfoDto) -> Exam:
+def _validate(dto: ExamInfoDto, current: Optional[Exam] = None) -> Exam:
     title = (dto.Title or "").strip()
     if not title:
         raise ValueError("Vui lòng nhập tên bộ đề.")
@@ -38,8 +40,12 @@ def _validate(dto: ExamInfoDto) -> Exam:
         raise ValueError("Môn học không hợp lệ. Chỉ nhận: " + ", ".join(EXAM_SUBJECTS) + ".")
     description = (dto.Description or "").strip()
     check_length("Mô tả", description, MAX_DESCRIPTION)
+    exam_type = (dto.ExamType or (current.exam_type if current else "CD")).strip().upper()
+    if exam_type not in EXAM_TYPES:
+        raise ValueError("Loại đề không hợp lệ. Chỉ nhận: " + ", ".join(EXAM_TYPES) + ".")
+    is_trial = dto.IsTrial if dto.IsTrial is not None else bool(current and current.is_trial)
     return Exam(exam_code=code, title=title, subject_category=subject, duration_minutes=minutes,
-                description=description)
+                description=description, exam_type=exam_type, is_trial=bool(is_trial))
 
 
 class ExamCatalogUseCase:
@@ -63,7 +69,10 @@ class ExamCatalogUseCase:
         return exam_to_dict(self._exam_repo.get_by_id(new_id))
 
     def update(self, exam_id: int, dto: ExamInfoDto) -> dict:
-        if not self._exam_repo.update(exam_id, _validate(dto)):
+        current = self._exam_repo.get_by_id(exam_id)
+        if current is None:
+            raise LookupError("Không tìm thấy bộ đề.")
+        if not self._exam_repo.update(exam_id, _validate(dto, current)):
             raise LookupError("Không tìm thấy bộ đề.")
         return exam_to_dict(self._exam_repo.get_by_id(exam_id))
 

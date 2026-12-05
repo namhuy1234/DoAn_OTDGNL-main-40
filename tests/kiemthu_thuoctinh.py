@@ -39,7 +39,7 @@ def tt2_mat_khau_chi_co_so_luon_bi_tu_choi(pw):
 @given(st.lists(st.sampled_from("ABCD"), min_size=12, max_size=12))
 def tt3_diem_bang_so_cau_dung_chia_tong_so_cau(chon):
     body = {"answers": [{"questionId": q["Id"], "selectedAnswer": c} for q, c in zip(de, chon)]}
-    kq = json.loads(call("POST", "/exam/submit", body)[1])
+    kq = json.loads(call("POST", "/exam/submit", body, adm)[1])
     dung = sum(q["CorrectAnswer"] == c for q, c in zip(de, chon))
     assert kq["CorrectCount"] == dung and kq["TotalQuestions"] == 12 and abs(kq["ScorePercentage"] - dung / 12 * 100) < 0.01
 
@@ -48,7 +48,7 @@ def tt3_diem_bang_so_cau_dung_chia_tong_so_cau(chon):
 @given(st.lists(st.booleans(), min_size=12, max_size=12))
 def tt4_cham_diem_khong_phan_biet_chu_hoa_thuong(thuong):
     body = {"answers": [{"questionId": q["Id"], "selectedAnswer": q["CorrectAnswer"].lower() if t else q["CorrectAnswer"]} for q, t in zip(de, thuong)]}
-    assert json.loads(call("POST", "/exam/submit", body)[1])["CorrectCount"] == 12
+    assert json.loads(call("POST", "/exam/submit", body, adm)[1])["CorrectCount"] == 12
 
 
 @settings(max_examples=SO_MAU, deadline=None)
