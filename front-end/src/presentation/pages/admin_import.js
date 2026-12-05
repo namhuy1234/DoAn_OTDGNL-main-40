@@ -106,42 +106,34 @@
         setImportMessage(t, thieu ? 'error' : 'success');
     }
 
-    function splitCsvLine(line) {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (ch === '"') {
-                if (inQuotes && line[i + 1] === '"') {
-                    current += '"';
-                    i++;
-                } else {
-                    inQuotes = !inQuotes;
-                }
-            } else if (ch === ',' && !inQuotes) {
-                result.push(current);
-                current = '';
-            } else {
-                current += ch;
-            }
+    // Đọc cả tệp theo từng ký tự: ô đặt trong dấu ngoặc kép được chứa dấu phẩy và xuống dòng
+    // (ý chấm tự luận có nhiều dòng). Dấu ngoặc kép nằm giữa ô không bọc ngoặc được giữ như chữ thường.
+    function readCsvRows(text) {
+        const s = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+        const rows = [];
+        let row = [], cell = '', quoted = false;
+        const endCell = () => { row.push(cell.trim()); cell = ''; };
+        const endRow = () => { endCell(); if (row.some(c => c !== '')) rows.push(row); row = []; };
+        for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (quoted) {
+                if (ch !== '"') cell += ch;
+                else if (s[i + 1] === '"') { cell += '"'; i++; }
+                else quoted = false;
+            } else if (ch === '"' && !cell.trim()) { quoted = true; cell = ''; }
+            else if (ch === ',') endCell();
+            else if (ch === '\n') endRow();
+            else cell += ch;
         }
-        result.push(current);
-        return result.map(x => x.trim());
+        if (quoted) throw new Error('File CSV có dấu ngoặc kép chưa đóng.');
+        endRow();
+        return rows;
     }
 
     function parseCsv(text) {
-        const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
-        if (lines.length < 2) return [];
-        const headers = splitCsvLine(lines[0]);
-        const rows = [];
-        for (let i = 1; i < lines.length; i++) {
-            const cols = splitCsvLine(lines[i]);
-            const obj = {};
-            headers.forEach((h, idx) => { obj[h] = cols[idx] || ''; });
-            rows.push(obj);
-        }
-        return rows;
+        const [headers, ...lines] = readCsvRows(text);
+        if (!headers) return [];
+        return lines.map(cols => Object.fromEntries(headers.map((h, i) => [h, cols[i] || ''])));
     }
 
     window.openImport = openImport;
@@ -232,18 +224,27 @@
             return;
         }
 
+        if (startImport.disabled) return;
+        const skipped = sourceQuestions.length - validQuestions.length;
         // Gửi cả lô trong MỘT yêu cầu: máy chủ lưu trong một giao dịch, có câu sai thì không lưu câu nào
         // (trước đây gửi từng câu, lỗi giữa chừng thì chỉ lưu được một phần).
         setImportMessage('Đang tải lên ' + validQuestions.length + ' câu hỏi...', 'info');
+        startImport.disabled = true;
         try {
             const r = await OT.api('/Questions/bulk', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(validQuestions)
             });
-            setImportMessage('Hoàn tất: đã lưu ' + r.Created + ' câu hỏi.', 'success');
+            // Đã lưu thì bỏ dữ liệu đang giữ: bấm "Tải đề lên" lần nữa không tạo bản trùng.
+            parsedQuestions = [];
+            if (importFile) importFile.value = '';
+            setImportMessage('Hoàn tất: đã lưu ' + r.Created + ' câu hỏi.'
+                + (skipped ? ' Bỏ qua ' + skipped + ' câu thiếu dữ liệu.' : '') + ' Muốn tải tiếp hãy chọn tệp khác.', 'success');
         } catch (err) {
             setImportMessage(err.message || 'Tải đề thất bại, chưa lưu câu nào.', 'error');
+        } finally {
+            startImport.disabled = false;
         }
         if (typeof window.loadQuestions === 'function') window.loadQuestions();
     });

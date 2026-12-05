@@ -183,6 +183,8 @@
             }));
             container.addEventListener('change', updateProgress);
             container.addEventListener('input', updateProgress);
+            container.addEventListener('change', saveDraft);
+            container.addEventListener('input', saveDraft);
             if (reviewMode) {
                 container.addEventListener('change', e => {
                     const q = questionOf(e.target);
@@ -303,7 +305,42 @@
             document.querySelectorAll('.progressBar').forEach(el => el.style.width = (total ? done / total * 100 : 0) + '%');
         }
 
+        // ----- Giữ đáp án khi lỡ tải lại trang: lưu tạm trong thẻ trình duyệt này, gắn với lượt thi, nộp xong thì xóa -----
+        let draftKey = null;
+        function saveDraft() {
+            if (!draftKey) return;
+            const draft = {};
+            allQuestions.forEach(q => { const v = selectedOf(q); if (v) draft[q.Id] = v; });
+            try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch (e) { /* hết chỗ lưu: vẫn làm bài bình thường */ }
+        }
+        function fillAnswer(q, v) {
+            const check = (name, value) => { const el = document.querySelector(`input[name="${name}"][value="${value}"]`); if (el) el.checked = true; };
+            if (typeOf(q) === 'DS') {
+                [...v].forEach((c, i) => { if (c === 'D' || c === 'S') check(`q_${q.Id}_${i}`, c); });
+            } else if (typeOf(q) === 'NG' || typeOf(q) === 'TL') {
+                const el = document.querySelector(`[name="q_${q.Id}"]`);
+                if (el && !el.value) el.value = v;
+            } else if (KEYS.includes(v)) {
+                check(`q_${q.Id}`, v);
+            }
+        }
+        function useDraft(key) {
+            draftKey = key;
+            let draft = null;
+            try { draft = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { draft = null; }
+            if (draft) allQuestions.forEach(q => { if (draft[q.Id] && !selectedOf(q)) fillAnswer(q, String(draft[q.Id])); });
+            updateProgress();
+            saveDraft();
+        }
+        function clearDraft() {
+            if (draftKey) try { sessionStorage.removeItem(draftKey); } catch (e) { /* bỏ qua */ }
+            draftKey = null;
+        }
+
+        let submitting = false;
         async function submitExam() {
+            if (submitting) return;   // hết giờ đúng lúc đang gửi bài thì không gửi lần thứ hai
+            submitting = true;
             const btn = document.getElementById('submitExamBtn');
             const msg = document.getElementById('submitMsg');
             const answers = allQuestions.map(answerOf);
@@ -323,6 +360,7 @@
                     })
                 });
                 if (isGuest) sessionStorage.removeItem('trial');
+                clearDraft();
                 stopTimer();
                 document.getElementById('timerBox').classList.add('hidden');
                 document.querySelectorAll('.timerText').forEach(el => el.classList.add('hidden'));
@@ -334,6 +372,8 @@
                 // Lượt thi đã nộp hoặc đã quá hạn (409) thì không cho bấm nộp lại.
                 btn.disabled = /hết thời gian|đã nộp/i.test(msg.textContent);
                 if (btn.disabled) stopTimer();
+            } finally {
+                submitting = false;
             }
         }
 
@@ -421,7 +461,10 @@
             window.location.href = isGuest ? 'ky-thi.html?loai=' + encodeURIComponent((trial && trial.loai) || 'SPT') : 'kho-de-thi.html';
         });
 
-        const selectedSubject = new URLSearchParams(window.location.search).get('subject');
+        // "Tổng hợp" là nhãn của đề nhiều môn, không câu nào mang môn đó nên không dùng để lọc
+        // (nút "Làm lại" ở trang Lịch sử và Xem lại gửi kèm nhãn này).
+        const subjectParam = new URLSearchParams(window.location.search).get('subject');
+        const selectedSubject = subjectParam && subjectParam.trim().toLowerCase() !== 'tổng hợp' ? subjectParam : null;
         const selectedExamCode = new URLSearchParams(window.location.search).get('examCode');
 
         async function init() {
@@ -479,6 +522,8 @@
                             document.getElementById('submitMsg').textContent = 'Không mở được lượt thi trên máy chủ: bài làm vẫn được chấm nhưng không lưu vào lịch sử.';
                         }
                     }
+                    if (isGuest) useDraft('bai-nhap:khach:' + trial.token);
+                    else if (sessionId) useDraft('bai-nhap:' + sessionId);
                     startTimer(seconds);
                 }
             } catch (err) {

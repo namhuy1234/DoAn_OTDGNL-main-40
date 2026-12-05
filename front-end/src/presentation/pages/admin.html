@@ -171,8 +171,8 @@
                 </div>
                 <div class="mb-4 grid sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-3">
                     <select id="recordActionSelect" class="field min-w-0 text-sm"></select>
-                    <button id="recordEditBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition">Sửa đề</button>
-                    <button id="recordDeleteBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa đề</button>
+                    <button id="recordEditBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition">Sửa câu</button>
+                    <button id="recordDeleteBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa câu</button>
                 </div>
                 <div class="mb-4 grid sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
                     <input id="listSearch" type="search" placeholder="Tìm theo nội dung, mã đề hoặc ID..." class="field !py-2 text-sm" aria-label="Tìm câu hỏi">
@@ -454,14 +454,14 @@
         function populateRecordActionSelect() {
             const select = document.getElementById('recordActionSelect');
             if (!select) return;
-            select.innerHTML = '<option value="">Chọn đề thi</option>' +
+            select.innerHTML = '<option value="">Chọn câu hỏi</option>' +
                 loadedQuestions.map(q => `<option value="${q.Id}">ID ${q.Id} - ${escapeHtml((q.Content || '').slice(0, 60))} (${escapeHtml(q.SubjectCategory || 'Chung')})</option>`).join('');
         }
 
         function chooseRecordForEdit() {
             const id = Number(document.getElementById('recordActionSelect').value || 0);
             if (!id) {
-                setMessage('Vui lòng chọn đề thi cần sửa.', 'error');
+                setMessage('Vui lòng chọn câu hỏi cần sửa.', 'error');
                 return;
             }
             editQuestion(id);
@@ -471,7 +471,7 @@
         function chooseRecordForDelete() {
             const id = Number(document.getElementById('recordActionSelect').value || 0);
             if (!id) {
-                setMessage('Vui lòng chọn đề thi cần xóa.', 'error');
+                setMessage('Vui lòng chọn câu hỏi cần xóa.', 'error');
                 return;
             }
             deleteQuestion(id);
@@ -490,7 +490,9 @@
 
         document.getElementById('questionForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            setMessage("Đang thêm câu hỏi...", "info");
+            const saveBtn = e.target.querySelector('button[type="submit"]');
+            if (saveBtn.disabled) return;
+            setMessage(editingId ? "Đang cập nhật câu hỏi..." : "Đang thêm câu hỏi...", "info");
             const payload = {
                 Content: document.getElementById('qContent').value.trim(),
                 OptionA: document.getElementById('qA').value.trim(),
@@ -507,6 +509,7 @@
                 ImageUrl: document.getElementById('qImageUrl').value
             };
 
+            saveBtn.disabled = true;   // bấm đúp không tạo hai câu giống nhau
             try {
                 await OT.api(editingId ? '/Questions/' + editingId : '/Questions', {
                     method: editingId ? 'PUT' : 'POST',
@@ -521,10 +524,12 @@
                 await loadQuestions();
             } catch (err) {
                 setMessage(err.message || "Lưu câu hỏi thất bại.", "error");
+            } finally {
+                saveBtn.disabled = false;
             }
         });
     </script>
     <script src="admin_pdf.js?v=1"></script>
-    <script src="admin_import.js?v=6"></script>
+    <script src="admin_import.js?v=7"></script>
 </body>
 </html>

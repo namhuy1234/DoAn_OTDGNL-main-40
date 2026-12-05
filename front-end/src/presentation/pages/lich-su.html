@@ -113,14 +113,15 @@
 
         // Gợi ý: môn có điểm trung bình thấp nhất và các bộ đề đã làm dưới 50%.
         function renderSuggest(stats) {
-            const weak = stats.BySubject.slice().sort((a, b) => a.AverageScore - b.AverageScore)[0];
+            // "Tổng hợp" không phải một môn nên không đưa vào gợi ý môn cần ôn.
+            const weak = stats.BySubject.filter(s => s.Subject !== 'Tổng hợp').sort((a, b) => a.AverageScore - b.AverageScore)[0];
             const best = {};
             history.forEach(r => { if (!(r.ExamCode in best) || r.ScorePercentage > best[r.ExamCode].ScorePercentage) best[r.ExamCode] = r; });
             const low = Object.values(best).filter(r => r.ScorePercentage < 50).slice(0, 4);
             document.getElementById('suggestText').textContent = weak
                 ? `Môn cần ôn thêm: ${weak.Subject} (điểm trung bình ${weak.AverageScore}% sau ${weak.Attempts} lượt). ` +
                   (low.length ? 'Nên làm lại các bộ đề dưới 50% và đọc kỹ lời giải sau khi nộp.' : 'Các bộ đề đã làm đều từ 50% trở lên, hãy thử bộ đề mới.')
-                : '';
+                : (low.length ? 'Nên làm lại các bộ đề dưới 50% và đọc kỹ lời giải sau khi nộp.' : '');
             document.getElementById('suggestLinks').innerHTML = low.map(r =>
                 `<a href="${examUrl(r)}" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">${OT.esc(r.ExamCode)} · ${r.ScorePercentage}%</a>`).join('') +
                 (weak ? `<a href="kho-de-thi.html?subject=${encodeURIComponent(weak.Subject)}" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700">Đề môn ${OT.esc(weak.Subject)}</a>` : '');

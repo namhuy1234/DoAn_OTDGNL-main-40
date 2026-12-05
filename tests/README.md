@@ -50,6 +50,7 @@ của Playwright (hoặc đặt `BROWSER_CHANNEL` rỗng).
 | kiemthu_v13.py | 4 dạng câu, chấm theo điểm, chấm tự luận, thi thử khách, tư vấn, AI chấm (AI giả lập, không tốn phí) | 82/82 |
 | kiemthu_v14.py | Lỗi rà soát lần hai: lượt thi, nhập hàng loạt, token sau khi đổi mật khẩu, bảng thành tích; ảnh lưu trên máy chủ | 29/29 |
 | kiemthu_v16.py | Lỗi rà soát lần ba và lần kiểm tra lại: tạo .env và khóa JWT, kiểm tra ảnh bằng Pillow (cả ảnh động), bài nhiều môn, ràng buộc CSDL mới, AI trả thiếu câu, bộ đếm đăng nhập sai, tạo bộ đề cùng lúc | 31/31 |
+| kiemthu_v18.py | Hồi quy lỗi rà soát lần bốn: làm lại đề tổng hợp, giữ đáp án khi tải lại trang, nhập CSV nhiều dòng, chống gửi trùng, ô điểm tự luận, hạn mức AI (cần cả back-end và front-end) | 17/17 |
 | kiemthu_ai.py | Các nhánh lỗi của phần gọi dịch vụ AI, dùng máy chủ AI giả trên máy (không cần khóa, không cần CSDL) | 36/36 |
 | kiemthu_thuoctinh.py | Thuộc tính (Hypothesis, 100 mẫu mỗi thuộc tính) | 5/5 |
 | kiemthu_giaodien.py | Giao diện đầu cuối (Playwright, Edge), gồm trang mới và màn hình 375px | 31/31 |
@@ -57,7 +58,7 @@ của Playwright (hoặc đặt `BROWSER_CHANNEL` rỗng).
 | kiemthu_hoptrang.py | 7 đường cơ sở của register, độ phủ (coverage.py, gồm cả kiemthu_ai.py) | 7/7, kiemthu_ai 36/36; độ phủ 90% |
 | postman/OnThiDGNL.postman_collection.json | `npx newman run tests/postman/OnThiDGNL.postman_collection.json` | 19 request, 30 kiểm tra, 0 lỗi |
 
-Các kết quả trên đạt trên máy của nhóm và trên một bản cài mới ở máy khác (thư mục mới chỉ có các tệp trên GitHub,
+Các kết quả trên đạt trên máy của nhóm và trên một bản cài mới cùng máy đó (thư mục mới chỉ có các tệp trên GitHub,
 CSDL mới, `.venv` trống, back-end chạy bằng `run-server.bat`), sau khi cài phần mềm nền ở bước 1.
 
 `chung.py` chứa phần dùng chung (địa chỉ API, chuỗi kết nối, hàm gọi API), không chạy trực tiếp.

@@ -57,9 +57,6 @@ class AiGradingUseCase:
             raise ValueError("Lượt làm này không lưu bài chi tiết nên AI không chấm được.")
         if not self._grader.is_configured():
             raise AiUnavailable("Chưa cấu hình khóa API cho AI. Quản trị viên điền AI_API_KEY vào tệp .env của máy chủ.")
-        if self._limiter is not None and not self._limiter.allow(str(user_id)):
-            raise AiUnavailable("Bạn đã nhờ AI chấm quá nhiều lần trong một giờ, vui lòng thử lại sau.")
-
         numbered = list(enumerate(answers, 1))
         if len(numbered) > MAX_ITEMS:
             # Ưu tiên câu tự luận còn chờ chấm, sau đó mới đến các câu sai (để nhận xét).
@@ -73,6 +70,9 @@ class AiGradingUseCase:
                 raise AiUnavailable("Bài này đang được AI chấm, vui lòng đợi kết quả.")
             _dang_cham.add(attempt.id)
         try:
+            # Trừ hạn mức sau khi chắc chắn sẽ gọi AI: bấm lại khi bài đang được chấm không mất lượt.
+            if self._limiter is not None and not self._limiter.allow(str(user_id)):
+                raise AiUnavailable("Bạn đã nhờ AI chấm quá nhiều lần trong một giờ, vui lòng thử lại sau.")
             report = self._grader.grade_attempt(attempt.subject_category, note, [_item(n, a) for n, a in numbered])
 
             by_number = {n: a for n, a in numbered if _needs_score(a)}

@@ -185,6 +185,9 @@
         document.getElementById('heroLogoutBtn').addEventListener('click', OT.logout);
 
         let allSets = [];
+        let allQuestions = [];
+        // Bộ đề của một môn: chỉ tính các câu thuộc môn đó (đề tổng hợp có mặt ở nhiều môn), giống trang Kho đề.
+        const setsOf = mon => OT.groupSets(allQuestions.filter(q => (q.SubjectCategory || '').trim() === mon));
         let activeTab = OT.SUBJECTS[0][0];
 
         function renderTabs() {
@@ -200,7 +203,7 @@
         }
 
         function renderHomeSets() {
-            const sets = allSets.filter(s => s.subject === activeTab);
+            const sets = setsOf(activeTab);
             const total = sets.reduce((n, s) => n + s.count, 0);
             const url = c => 'exam.html?subject=' + encodeURIComponent(activeTab) + '&examCode=' + encodeURIComponent(c);
             const cards = sets.slice(0, 5).map((s, i) => `
@@ -224,7 +227,7 @@
         function renderCourses() {
             const box = document.getElementById('courseGrid');
             box.innerHTML = OT.SUBJECTS.map(([mon]) => {
-                const sets = allSets.filter(x => x.subject === mon);
+                const sets = setsOf(mon);
                 const total = sets.reduce((n, x) => n + x.count, 0);
                 return `<a href="kho-de-thi.html?subject=${encodeURIComponent(mon)}" data-require-auth class="course-card">
                     ${OT.cover(mon)}
@@ -355,6 +358,7 @@
                 const res = await fetch(`${API_BASE_URL}/Questions?brief=true`);
                 if (!res.ok) throw new Error('Không tải được dữ liệu.');
                 const questions = await res.json();
+                allQuestions = questions;
                 allSets = OT.groupSets(questions);
                 const subjects = [...new Set(questions.map(q => (q.SubjectCategory || '').trim()).filter(Boolean))];
                 OT.countUp(document.getElementById('statQuestions'), questions.length);
