@@ -278,8 +278,6 @@ class ExamUseCase:
         """
         selected = str(selected or "").strip()
         text = str(text or "").strip()
-        if not selected and not text:
-            raise ValueError("Hãy chọn một đáp án A, B, C hoặc D trước khi kiểm tra.")
         found = self._question_repo.get_by_ids([int(question_id)])
         if not found:
             raise LookupError("Không tìm thấy câu hỏi.")
