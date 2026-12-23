@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231668dc'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
 <body data-page="index" class="bg-[#f6f7f8] antialiased">
     <div id="siteHeader"></div>
@@ -22,7 +22,7 @@
                 <div>
                     <span class="free-badge">Luyện đề miễn phí 100%</span>
                     <h1 class="mt-4">Luyện thi đánh giá năng lực, đánh giá tư duy</h1>
-                    <p class="mt-4 text-blue-50 text-lg max-w-xl leading-relaxed">Luyện tập không thu phí với <b id="statQuestions" class="text-white">–</b> câu hỏi và <b id="statSets" class="text-white">–</b> bộ đề thuộc <b id="statSubjects" class="text-white">–</b> môn: trắc nghiệm, đúng/sai, trả lời ngắn, tự luận. Nộp bài là biết điểm, AI hỗ trợ chấm tự luận.</p>
+                    <p class="mt-4 text-red-50 text-lg max-w-xl leading-relaxed">Luyện tập không thu phí với <b id="statQuestions" class="text-white">–</b> câu hỏi và <b id="statSets" class="text-white">–</b> bộ đề thuộc <b id="statSubjects" class="text-white">–</b> môn: trắc nghiệm, đúng/sai, trả lời ngắn, tự luận. Nộp bài là biết điểm, AI hỗ trợ chấm tự luận.</p>
 
                     <!-- Khi chưa đăng nhập -->
                     <div id="guestActions" class="mt-7 flex flex-wrap gap-3">
@@ -210,7 +210,7 @@
                 <a href="${url(s.code)}" data-require-auth class="set-card flex flex-col">
                     ${OT.cover(s.subject, i)}
                     <h3 class="font-semibold text-lg px-1 mt-4 break-words">${OT.esc(s.code)}</h3>
-                    <p class="text-right font-semibold text-blue-700 mt-auto pt-6 px-1">${s.count} câu hỏi</p>
+                    <p class="text-right font-semibold text-red-700 mt-auto pt-6 px-1">${s.count} câu hỏi</p>
                 </a>`).join('');
             document.getElementById('homeSets').innerHTML = sets.length ? `
                 <div class="set-card !p-0 overflow-hidden flex flex-col">
@@ -273,7 +273,7 @@
             const p = String(name).trim().split(/\s+/);
             return (p.length > 1 ? p[0].charAt(0) + p[p.length - 1].charAt(0) : p[0].slice(0, 2)).toUpperCase();
         }
-        const AVATAR = ['#1668dc', '#f26725', '#059669', '#d97706', '#7c3aed'];
+        const AVATAR = ['#dc2626', '#f26725', '#059669', '#d97706', '#991b1b'];
         function avatar(r, size) {
             let h = 0; for (const c of String(r.username)) h += c.charCodeAt(0);
             return `<span class="inline-flex items-center justify-center rounded-full text-white font-semibold shrink-0 ${size}" style="background:${AVATAR[h % AVATAR.length]}">${OT.esc(initials(r.name))}</span>`;
@@ -322,7 +322,7 @@
                         </div>
                         <h3 class="font-semibold mb-2">${OT.esc(n.title)}</h3>
                         <p class="text-sm text-slate-600 leading-relaxed mb-4">${OT.esc(n.summary)}</p>
-                        <p class="mt-auto text-sm font-medium text-blue-700">Nguồn: ${OT.esc(n.source)} →</p>
+                        <p class="mt-auto text-sm font-medium text-red-700">Nguồn: ${OT.esc(n.source)} →</p>
                     </a>`).join('');
             } catch (err) {
                 box.innerHTML = '<p class="text-sm text-slate-500">Chưa tải được tin tức.</p>';

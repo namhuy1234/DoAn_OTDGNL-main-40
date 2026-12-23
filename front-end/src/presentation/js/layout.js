@@ -155,8 +155,8 @@
 
     // Ảnh bìa bộ đề: tờ đề và ký hiệu riêng của từng môn, vẽ bằng SVG do nhóm tự làm.
     const COVER = {
-        'Toán': ['#dbeafe', '#1d4ed8', '∑'], 'Ngữ văn': ['#fee2e2', '#b91c1c', 'Văn'], 'Tiếng Anh': ['#ede9fe', '#6d28d9', 'Aa'], 'Vật lý': ['#cffafe', '#0e7490', 'Lý'],
-        'Hóa học': ['#fef3c7', '#b45309', 'Hóa'], 'Sinh học': ['#d1fae5', '#047857', 'Sinh'], 'Địa lý': ['#e0f2fe', '#0369a1', 'Địa'], 'Lịch sử': ['#ffedd5', '#c2410c', 'Sử'],
+        'Toán': ['#fee2e2', '#b91c1c', '∑'], 'Ngữ văn': ['#fee2e2', '#b91c1c', 'Văn'], 'Tiếng Anh': ['#ede9fe', '#6d28d9', 'Aa'], 'Vật lý': ['#cffafe', '#0e7490', 'Lý'],
+        'Hóa học': ['#fef3c7', '#b45309', 'Hóa'], 'Sinh học': ['#d1fae5', '#047857', 'Sinh'], 'Địa lý': ['#fee2e2', '#b91c1c', 'Địa'], 'Lịch sử': ['#ffedd5', '#c2410c', 'Sử'],
         'Tổng hợp': ['#ffe6d5', '#bd4711', 'ĐGNL']
     };
     // Ảnh bìa theo môn: ảnh học sinh, sinh viên Việt Nam (Pexels, xem assets/img/NGUON_ANH.md).
@@ -247,8 +247,10 @@
                 <div class="pl-4">${it.con.map(c => `<a href="${c[1]}"${auth(c[2])} class="block px-3 py-1.5 text-slate-600">${c[0]}</a>`).join('')}</div></details>`;
         const right = u ? `
             <div id="headerUserBox" class="flex items-center gap-2">
-                <span class="hidden sm:inline-flex w-9 h-9 items-center justify-center rounded-full bg-brand-100 text-brand-700 font-bold text-sm" title="${OT.esc(name)}">${OT.esc(name.trim().charAt(0).toUpperCase())}</span>
-                <b id="headerUserName" class="hidden 2xl:inline text-sm text-slate-700 max-w-[9rem] truncate">${OT.esc(name)}</b>
+                <a href="profile.html" class="flex items-center gap-2 group" title="Trang cá nhân">
+                    <span class="hidden sm:inline-flex w-9 h-9 items-center justify-center rounded-full bg-brand-100 text-brand-700 font-bold text-sm group-hover:bg-brand-600 group-hover:text-white transition" title="${OT.esc(name)}">${OT.esc(name.trim().charAt(0).toUpperCase())}</span>
+                    <b id="headerUserName" class="hidden 2xl:inline text-sm text-slate-700 group-hover:text-brand-600 max-w-[9rem] truncate">${OT.esc(name)}</b>
+                </a>
                 <button id="headerLogoutBtn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-200 hover:bg-brand-50 transition whitespace-nowrap">Đăng xuất</button>
             </div>` : `
             <a id="headerRegisterBtn" href="register.html" class="hidden sm:inline-block px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition whitespace-nowrap">Đăng ký</a>
@@ -293,7 +295,7 @@
         const cot = (ten, ds) => `<div><h4 class="font-bold text-brand-800 mb-3 uppercase text-[13px]">${ten}</h4><ul class="space-y-2">${ds.map(d =>
             `<li>${d[1] ? `<a class="hover:text-brand-600 transition" href="${d[1]}">${d[0]}</a>` : d[0]}</li>`).join('')}</ul></div>`;
         host.innerHTML = `
-        <footer class="bg-[#e8f3fe] border-t border-brand-200 text-sm text-slate-700 mt-0">
+        <footer class="bg-[#fef2f2] border-t border-brand-200 text-sm text-slate-700 mt-0">
             <div class="max-w-[84rem] mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr_1fr] gap-8">
                 <div>
                     <div class="flex items-center gap-3 mb-3">${LOGO}<div class="font-extrabold text-brand-800 leading-snug">ÔN THI ĐGNL<br><span class="text-accent-600 text-xs">LUYỆN ĐỀ MIỄN PHÍ</span></div></div>

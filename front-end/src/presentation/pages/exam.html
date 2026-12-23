@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231668dc'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
 <body data-page="kho" data-no-consult class="bg-[#f6f7f8] antialiased min-h-screen flex flex-col">
     <div id="siteHeader"></div>
@@ -365,6 +365,7 @@
                 document.getElementById('timerBox').classList.add('hidden');
                 document.querySelectorAll('.timerText').forEach(el => el.classList.add('hidden'));
                 showResult(data);
+                recordExamActivity(data.ScorePercentage, data.CorrectCount, data.TotalQuestions);
                 OT.setMessage(msg, data.Saved ? "Đã nộp bài và lưu vào lịch sử làm bài." : (data.Note || "Đã nộp bài thành công."), "success");
                 btn.classList.add('hidden');
             } catch (err) {
@@ -375,6 +376,26 @@
             } finally {
                 submitting = false;
             }
+        }
+
+        /* ===== Ghi nhận hoạt động luyện tập → heatmap ở Trang cá nhân ===== */
+        function recordExamActivity(pct, correct, total) {
+            try {
+                const d = new Date();
+                const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                let store;
+                try { store = JSON.parse(localStorage.getItem('otdgnl_activity') || 'null'); } catch (e) { store = null; }
+                if (!store || !store.days) store = { demo: false, days: {} };
+                store.days = store.days || {};
+                store.days[key] = (store.days[key] || 0) + 1;   // +1 hoạt động cho ngày hôm nay
+                localStorage.setItem('otdgnl_activity', JSON.stringify(store));
+
+                let scores = [];
+                try { scores = JSON.parse(localStorage.getItem('otdgnl_scores') || '[]'); } catch (e) { scores = []; }
+                if (!Array.isArray(scores)) scores = [];
+                scores.unshift({ date: key, pct: pct, correct: correct, total: total });
+                localStorage.setItem('otdgnl_scores', JSON.stringify(scores.slice(0, 50)));
+            } catch (e) { /* không chặn nộp bài nếu lỗi lưu trữ */ }
         }
 
         function showScore(data) {

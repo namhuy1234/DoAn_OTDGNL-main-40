@@ -35,6 +35,7 @@ from presentation.routers.exam import router as exam_router
 from presentation.routers.exams import router as exams_router
 from presentation.routers.guest import contact_router, trial_router
 from presentation.routers.questions import router as questions_router
+from presentation.routers.roadmap import router as roadmap_router
 from presentation.routers.upload import router as upload_router
 from presentation.routers.users import router as users_router
 from infrastructure.storage.local_storage import FOLDER as UPLOAD_FOLDER, URL_PREFIX as UPLOAD_URL
@@ -66,6 +67,7 @@ app.add_middleware(LowercasePathMiddleware)
 app.include_router(auth_router, prefix="/api")
 app.include_router(questions_router, prefix="/api")
 app.include_router(exam_router, prefix="/api")
+app.include_router(roadmap_router, prefix="/api")
 app.include_router(exams_router, prefix="/api")
 app.include_router(users_router, prefix="/api")
 app.include_router(upload_router, prefix="/api")
@@ -88,3 +90,9 @@ async def unexpected_error(request: Request, exc: Exception):
 @app.get("/")
 def root():
     return {"message": "OnThiDGNL Python API (Clean Architecture) is running", "docs": "/docs"}
+
+
+@app.get("/health", tags=["Root"])
+def health():
+    """Health probe cho các công cụ/monitor đang dò port 8000."""
+    return {"status": "ok"}

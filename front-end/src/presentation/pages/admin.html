@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/theme.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231668dc'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -378,10 +378,10 @@
                             <div class="flex flex-wrap items-center gap-2 mb-1">
                                 <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-brand-50 text-brand-600">ID ${q.Id}</span>
                                 <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-600">${escapeHtml(q.SubjectCategory || 'Chung')}</span>
-                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-600">Mã đề: ${escapeHtml(q.ExamCode || 'Chung')}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-red-50 text-red-600">Mã đề: ${escapeHtml(q.ExamCode || 'Chung')}</span>
                                 <span class="type-chip">${OT.QUESTION_TYPES[q.QuestionType || 'TN']} · ${OT.num(q.Points || 1)} đ</span>
                                 ${q.QuestionType === 'TL' ? '' : `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600">Đáp án: ${escapeHtml(q.QuestionType === 'DS' ? (q.CorrectAnswer || '').replace(/D/g, 'Đ') : (q.CorrectAnswer || ''))}</span>`}
-                                ${q.ImageUrl ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-violet-50 text-violet-600">Có ảnh</span>' : ''}
+                                ${q.ImageUrl ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-red-50 text-red-600">Có ảnh</span>' : ''}
                             </div>
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(q.Content || '')}</p>
                         </div>

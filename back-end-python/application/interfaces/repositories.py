@@ -241,3 +241,16 @@ class IContactRepository(ABC):
     @abstractmethod
     def delete(self, contact_id: int) -> bool:
         ...
+
+
+class IRoadmapRepository(ABC):
+    """Lưu/đọc lộ trình ôn thi AI của người học."""
+
+    @abstractmethod
+    def save(self, username: str, target_score: float, exam_date: str,
+             source: str, plan_json: str) -> None:
+        ...
+
+    @abstractmethod
+    def get_latest(self, username: str) -> Optional[dict]:
+        ...
